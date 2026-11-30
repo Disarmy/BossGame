@@ -1,7 +1,12 @@
 #include "CBoss.h"
 #include "CTypes.h"
 #include "CStencilComponent.h"
+#include "GAS/CAttributeSet.h"
+#include "GAS/CGameplayTags.h"
+#include "AIController.h"
+#include "AbilitySystemComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/StateTreeAIComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
 ACBoss::ACBoss()
@@ -29,4 +34,56 @@ ACBoss::ACBoss()
 void ACBoss::ApplyKnockback(const FVector& Origin, float Distance, float Duration)
 {
 	// 넉백 없음
+}
+
+float ACBoss::GetMinHP() const
+{	
+	// 전환이 끝날 때까지 문턱에서 멈춤
+	if (Phase != 1) return 0.0f;
+
+	return AbilitySystemComponent->GetNumericAttribute(UCAttributeSet::GetMaxHPAttribute()) * PhaseHPRatio;
+}
+
+void ACBoss::FinishPhaseChange()
+{
+	if (!bPhaseChanging) return;
+
+	bPhaseChanging = false;
+	Phase = 2;
+
+	if (AAIController* AIController = Cast<AAIController>(GetController()))
+		if (UStateTreeAIComponent* StateTree = AIController->FindComponentByClass<UStateTreeAIComponent>())
+			StateTree->SendStateTreeEvent(CTags::Event_Boss_NextPhase);
+}
+
+void ACBoss::SetWeaponState(const FGameplayTag& NewState)
+{
+	if (WeaponState.IsValid())
+		AbilitySystemComponent->SetLooseGameplayTagCount(WeaponState, 0);
+
+	WeaponState = NewState;
+	AbilitySystemComponent->SetLooseGameplayTagCount(WeaponState, 1);
+}
+
+void ACBoss::BeginPlay()
+{
+	Super::BeginPlay();
+
+	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(UCAttributeSet::GetHPAttribute())
+		.AddUObject(this, &ACBoss::OnHPChanged);
+
+	SetWeaponState(CTags::State_Weapon_Bare);
+}
+
+void ACBoss::OnHPChanged(const FOnAttributeChangeData& Data)
+{
+	if (Phase != 1 || bPhaseChanging || IsDead()) return;
+	if (Data.NewValue > GetMinHP()) return;
+
+	bPhaseChanging = true;
+
+	if (!PhaseChangeAbility || !AbilitySystemComponent->TryActivateAbilityByClass(PhaseChangeAbility)) {
+		UE_LOG(LogTemp, Warning, TEXT("%s: phase change ability failed, skipping to next phase"), *GetName());
+		FinishPhaseChange();
+	}
 }

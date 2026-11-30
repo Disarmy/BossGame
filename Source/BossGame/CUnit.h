@@ -24,6 +24,7 @@ public:
 	virtual UAbilitySystemComponent* GetAbilitySystemComponent() const override;
 	virtual void Die(AActor* Killer);
 	virtual void ApplyKnockback(const FVector& Origin, float Distance, float Duration);
+	virtual float GetMinHP() const;
 
 	FORCEINLINE ACWeapon* GetWeapon() const { return Weapon; }
 

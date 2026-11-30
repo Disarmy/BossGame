@@ -22,11 +22,15 @@ void UCAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackD
 		SetDamage(0.0f);
 
 		if (LocalDamage > 0.0f) {
-			SetHP(FMath::Clamp(GetHP() - LocalDamage, 0.0f, GetMaxHP()));
-			
+			ACUnit* Unit = Cast<ACUnit>(GetOwningActor());
+
+			// 이미 최저 HP 아래(치트 등)면 지금 HP가 바닥
+			const float MinHP = FMath::Min(Unit ? Unit->GetMinHP() : 0.0f, GetHP());
+			SetHP(FMath::Clamp(GetHP() - LocalDamage, MinHP, GetMaxHP()));
+
 			// HP 0 → 사망 (마지막 일격에는 피격 반응을 보내지 않음)
 			if (GetHP() <= 0.0f) {
-				if (ACUnit* Unit = Cast<ACUnit>(GetOwningActor()))
+				if (Unit)
 					Unit->Die(Data.EffectSpec.GetContext().GetInstigator());
 				return;
 			}
@@ -35,10 +39,9 @@ void UCAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackD
 
 			// 밀어내기: 공격자 중심에서 바깥으로
 			const float Knockback = Data.EffectSpec.GetSetByCallerMagnitude(CTags::Data_Knockback, false, 0.0f);
-			if (Knockback > 0.0f && Instigator) {
+			if (Knockback > 0.0f && Instigator && Unit) {
 				const float KnockbackDuration = Data.EffectSpec.GetSetByCallerMagnitude(CTags::Data_KnockbackDuration, false, 0.3f);
-				if (ACUnit* Unit = Cast<ACUnit>(GetOwningActor()))
-					Unit->ApplyKnockback(Instigator->GetActorLocation(), Knockback, KnockbackDuration);
+				Unit->ApplyKnockback(Instigator->GetActorLocation(), Knockback, KnockbackDuration);
 			}
 
 			// 피격 이벤트: 세부 태그를 보내면 부모 Event.Hit 트리거도 같이 발동

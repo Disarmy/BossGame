@@ -60,6 +60,11 @@ void ACUnit::ApplyKnockback(const FVector& Origin, float Distance, float Duratio
 	SetActorTickEnabled(true);
 }
 
+float ACUnit::GetMinHP() const
+{
+	return 0.0f;
+}
+
 void ACUnit::BeginPlay()
 {
 	Super::BeginPlay();

@@ -10,6 +10,9 @@ namespace CTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_CanCombo, "State.CanCombo", "콤보 선입력 구간");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_CanCancel, "State.CanCancel", "후딜 캔슬 구간");	
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Targeting, "State.Targeting", "스킬 조준 중");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Weapon_Bare, "State.Weapon.Bare", "보스 맨손");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Weapon_Hammer, "State.Weapon.Hammer", "보스 망치");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Weapon_DualHammer, "State.Weapon.DualHammer", "보스 쌍망치");
 
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Hit, "Event.Hit", "피격이벤트");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Hit_Flinch, "Event.Hit.Flinch", "경직 피격");
@@ -22,6 +25,7 @@ namespace CTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Target_Confirm, "Event.Target.Confirm", "조준 확정");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Pattern_Hit, "Event.Pattern.Hit", "보스 패턴 타격 시점");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Pattern_HitBegin, "Event.Pattern.HitBegin", "보스 장판 시작");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Boss_NextPhase, "Event.Boss.NextPhase", "보스 다음 페이즈 시작");
 
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Lock_Move, "Lock.Move", "이동 차단");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Lock_Rotate, "Lock.Rotate", "회전 차단");
