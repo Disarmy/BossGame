@@ -1,19 +1,22 @@
 #include "CPlayer.h"
+#include "CBoss.h"
 #include "CStencilComponent.h"
+#include "CSpringArmComponent.h"
 #include "GAS/CGameplayAbility.h"
 #include "AbilitySystemComponent.h"
 #include "MotionWarpingComponent.h"
+#include "EngineUtils.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Camera/CameraComponent.h"
 
 ACPlayer::ACPlayer()
 {
-	SpringArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("SpringArm"));
+	SpringArm = CreateDefaultSubobject<UCSpringArmComponent>(TEXT("SpringArm"));
 	SpringArm->SetupAttachment(RootComponent);
 	SpringArm->SetUsingAbsoluteRotation(true);
-	SpringArm->SetRelativeRotation(FRotator(-60.0f, 0.0f, 0.0f));
-	SpringArm->TargetArmLength = 1200.0f;
+	SpringArm->SetRelativeRotation(FRotator(-45.0f, 0.0f, 0.0f));
+	SpringArm->TargetArmLength = 1800.0f;
 	SpringArm->bDoCollisionTest = false;
 
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
@@ -29,6 +32,18 @@ ACPlayer::ACPlayer()
 	MotionWarping = CreateDefaultSubobject<UMotionWarpingComponent>(TEXT("MotionWarping"));
 
 	StencilComponent->SetStencil(EStencilType::Player);
+}
+
+void ACPlayer::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// 보스맵이면 화면 중심을 보스 쪽으로
+	for (TActorIterator<ACBoss> It(GetWorld()); It; ++It)
+	{
+		SpringArm->SetFocusActor(*It);
+		break;
+	}
 }
 
 void ACPlayer::PossessedBy(AController* NewController)
