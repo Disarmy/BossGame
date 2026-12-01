@@ -1,0 +1,25 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/CheatManager.h"
+#include "CCheatManager.generated.h"
+
+class ACBoss;
+
+UCLASS()
+class BOSSGAME_API UCCheatManager : public UCheatManager
+{
+	GENERATED_BODY()
+	
+public:
+	// 최대 HP 비율로 설정
+	UFUNCTION(Exec)
+	void BossHP(float Ratio);
+
+	// 클래스 이름에 Name이 들어간 패턴을 쿨타임 무시하고 실행
+	UFUNCTION(Exec)
+	void BossPattern(const FString& Name);
+
+private:
+	ACBoss* FindBoss() const;
+};

@@ -1,6 +1,7 @@
 #include "CPlayerController.h"
 #include "CUnit.h"
 #include "CTypes.h"
+#include "CCheatManager.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "Components/CapsuleComponent.h"
@@ -13,6 +14,7 @@
 ACPlayerController::ACPlayerController()
 {
 	bShowMouseCursor = true;
+	CheatClass = UCCheatManager::StaticClass();
 
 	CancelTags.AddTag(CTags::Ability_Attack);
 	CancelTags.AddTag(CTags::Ability_Dodge);
