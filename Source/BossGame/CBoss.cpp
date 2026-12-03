@@ -7,6 +7,7 @@
 #include "AbilitySystemComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/StateTreeAIComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
 ACBoss::ACBoss()
@@ -29,6 +30,10 @@ ACBoss::ACBoss()
 	// 플레이어 클릭 이동 경로가 보스를 돌아가게 함
 	GetCapsuleComponent()->SetCanEverAffectNavigation(true);
 	GetCapsuleComponent()->bDynamicObstacle = true;
+
+	// 무기 부여
+	RightWeapon = CreateWeaponComponent(TEXT("RightWeapon"), TEXT("RightWeaponSocket"));
+	LeftWeapon = CreateWeaponComponent(TEXT("LeftWeapon"), TEXT("LeftWeaponSocket"));
 }
 
 void ACBoss::ApplyKnockback(const FVector& Origin, float Distance, float Duration)
@@ -63,6 +68,8 @@ void ACBoss::SetWeaponState(const FGameplayTag& NewState)
 
 	WeaponState = NewState;
 	AbilitySystemComponent->SetLooseGameplayTagCount(WeaponState, 1);
+
+	ApplyWeaponMeshes();
 }
 
 void ACBoss::BeginPlay()
@@ -86,4 +93,31 @@ void ACBoss::OnHPChanged(const FOnAttributeChangeData& Data)
 		UE_LOG(LogTemp, Warning, TEXT("%s: phase change ability failed, skipping to next phase"), *GetName());
 		FinishPhaseChange();
 	}
+}
+
+void ACBoss::ApplyWeaponMeshes()
+{
+	const FCBossWeaponMeshes* Meshes = WeaponMeshes.Find(WeaponState);
+	UStaticMesh* Right = Meshes ? Meshes->RightHand.Get() : nullptr;
+	UStaticMesh* Left = Meshes ? Meshes->LeftHand.Get() : nullptr;
+
+	RightWeapon->SetStaticMesh(Right);
+	RightWeapon->SetVisibility(Right != nullptr);
+	LeftWeapon->SetStaticMesh(Left);
+	LeftWeapon->SetVisibility(Left != nullptr);
+}
+
+UStaticMeshComponent* ACBoss::CreateWeaponComponent(FName Name, FName Socket)
+{
+	UStaticMeshComponent* WeaponMesh = CreateDefaultSubobject<UStaticMeshComponent>(Name);
+	WeaponMesh->SetupAttachment(GetMesh(), Socket);
+	WeaponMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	WeaponMesh->SetCanEverAffectNavigation(false);
+
+	// 보스는 실루엣이지만 망치는 색 유지
+	WeaponMesh->ComponentTags.Add(UCStencilComponent::KeepOwnStencilTag);
+	WeaponMesh->SetRenderCustomDepth(true);
+	WeaponMesh->SetCustomDepthStencilValue(static_cast<uint8>(EStencilType::KeepColor));
+
+	return WeaponMesh;
 }

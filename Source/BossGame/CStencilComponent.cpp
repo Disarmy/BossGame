@@ -1,18 +1,11 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
-
 #include "CStencilComponent.h"
 #include "Components/PrimitiveComponent.h"
 
-// Sets default values for this component's properties
 UCStencilComponent::UCStencilComponent()
 {
 	PrimaryComponentTick.bCanEverTick = false;
-
 }
 
-
-// Called when the game starts
 void UCStencilComponent::BeginPlay()
 {
 	Super::BeginPlay();
@@ -43,6 +36,8 @@ void UCStencilComponent::SetStencil(EStencilType Type, bool bIncludeAttached)
 			Target->GetComponents<UPrimitiveComponent>(Prims);
 			for (UPrimitiveComponent* Prim : Prims)
 			{
+				if (Prim->ComponentHasTag(KeepOwnStencilTag)) continue;
+
 				Prim->SetRenderCustomDepth(bRender);
 				Prim->SetCustomDepthStencilValue(Value);
 			}
