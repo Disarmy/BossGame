@@ -8,7 +8,7 @@
 
 class UGameplayAbility;
 class UStaticMesh;
-class UStaticMeshcomponent;
+class UStaticMeshComponent;
 
 USTRUCT(BlueprintType)
 struct FCBossWeaponMeshes
