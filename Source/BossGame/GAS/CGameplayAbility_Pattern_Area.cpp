@@ -9,7 +9,8 @@
 void UCGameplayAbility_Pattern_Area::EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled)
 {
 	// 타격 전에 패턴이 끝나거나 취소되면 장판도 같이 사라짐
-	RemoveAoE();
+	RemoveAllAoE();
+	NextHitIndex = 0;
 
 	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
 }
@@ -17,49 +18,68 @@ void UCGameplayAbility_Pattern_Area::EndAbility(const FGameplayAbilitySpecHandle
 void UCGameplayAbility_Pattern_Area::OnPatternHitBegin(float Duration)
 {
 	AActor* Avatar = GetAvatarActorFromActorInfo();
-	if (!AoEClass || !Avatar) return;
+	if (!Avatar) return;
 
-	RemoveAoE();
+	if (!Hits.IsValidIndex(NextHitIndex)) {
+		UE_LOG(LogTemp, Warning, TEXT("%s: more Pattern Hit notifies than Hits (%d)"), *GetName(), Hits.Num());
+		return;
+	}
+
+	const int32 Index = NextHitIndex++;
+	const FCPatternHit& Hit = Hits[Index];
+
+	const FRotator BossRotation(0.0f, Avatar->GetActorRotation().Yaw, 0.0f);
+	const FRotator HitRotation(0.0f, BossRotation.Yaw + Hit.Yaw, 0.0f);
+
+	// 판정은 예고한 자리 그대로
+	FCPendingPatternHit& Pending = PendingHits.AddDefaulted_GetRef();
+	Pending.Index = Index;
+	Pending.Center = GetHitCenter() + BossRotation.RotateVector(FVector(Hit.Offset.X, Hit.Offset.Y, 0.0f));
+	Pending.Forward = HitRotation.Vector();
+
+	if (!AoEClass) return;
 
 	FActorSpawnParameters Params;
 	Params.Owner = Avatar;
 	Params.Instigator = Cast<APawn>(Avatar);
 
 	// 바닥과 겹치지 않게 살짝 띄움
-	const FVector Location = GetHitCenter() + FVector(0.0f, 0.0f, 1.0f);
-	const FRotator Rotation(0.0f, Avatar->GetActorRotation().Yaw, 0.0f);
+	const FVector Location = Pending.Center + FVector(0.0f, 0.0f, 1.0f);
 
-	AoE = Avatar->GetWorld()->SpawnActor<ACAoE>(AoEClass, Location, Rotation, Params);
-	if (!AoE) return;
+	Pending.AoE = Avatar->GetWorld()->SpawnActor<ACAoE>(AoEClass, Location, HitRotation, Params);
+	if (!Pending.AoE) return;
 
-	const FCBossAttackData* Row = Attack.GetRow<FCBossAttackData>(GetName());
-	AoE->Telegraph(HitArea, Duration, Row ? Row->ResponseTag : FGameplayTag());
+	const FCBossAttackData* Row = GetHitAttack(Hit).GetRow<FCBossAttackData>(GetName());
+	Pending.AoE->Telegraph(Hit.Area, Duration, Row ? Row->ResponseTag : FGameplayTag());
 }
 
 void UCGameplayAbility_Pattern_Area::OnPatternHit()
 {
 	AActor* Avatar = GetAvatarActorFromActorInfo();
-	if (!Avatar) return;
+	if (!Avatar || PendingHits.IsEmpty()) return;
 
+	// 먼저 깔린 장판부터
+	const FCPendingPatternHit Pending = PendingHits[0];
+	PendingHits.RemoveAt(0);
+
+	const FCPatternHit& Hit = Hits[Pending.Index];
 	UWorld* World = Avatar->GetWorld();
-	const FVector Center = GetHitCenter();
-	const FVector Forward = Avatar->GetActorForwardVector().GetSafeNormal2D();
 
 	TArray<AActor*> Targets;
-	HitArea.GetTargets(World, Center, Forward, Avatar, Targets);
+	Hit.Area.GetTargets(World, Pending.Center, Pending.Forward, Avatar, Targets);
 
+	const FDataTableRowHandle& HitAttack = GetHitAttack(Hit);
 	for (AActor* Target : Targets)
-		ApplyDamageEffect(Target, DamageEffect, Attack);
+		ApplyDamageEffect(Target, DamageEffect, HitAttack);
 
-	if (IsValid(AoE))
-		AoE->FinishTelegraph();
-	AoE = nullptr;
+	if (IsValid(Pending.AoE))
+		Pending.AoE->FinishTelegraph();
 
 	if (CDebug::bDrawHit) {
 		const FColor Color = Targets.IsEmpty() ? FColor::Green : FColor::Red;
-		DrawDebugCircle(World, Center, HitArea.Radius, 32, Color, false, 1.0f, 0, 2.0f, FVector::ForwardVector, FVector::RightVector, false);
-		if (HitArea.InnerRadius > 0.0f)
-			DrawDebugCircle(World, Center, HitArea.InnerRadius, 32, Color, false, 1.0f, 0, 2.0f, FVector::ForwardVector, FVector::RightVector, false);
+		DrawDebugCircle(World, Pending.Center, Hit.Area.Radius, 32, Color, false, 1.0f, 0, 2.0f, FVector::ForwardVector, FVector::RightVector, false);
+		if (Hit.Area.InnerRadius > 0.0f)
+			DrawDebugCircle(World, Pending.Center, Hit.Area.InnerRadius, 32, Color, false, 1.0f, 0, 2.0f, FVector::ForwardVector, FVector::RightVector, false);
 	}
 }
 
@@ -74,10 +94,17 @@ FVector UCGameplayAbility_Pattern_Area::GetHitCenter() const
 	return Center;
 }
 
-void UCGameplayAbility_Pattern_Area::RemoveAoE()
+const FDataTableRowHandle& UCGameplayAbility_Pattern_Area::GetHitAttack(const FCPatternHit& Hit) const
 {
-	if (IsValid(AoE))
-		AoE->Deactivate();
+	return Hit.Attack.IsNull() ? Attack : Hit.Attack;
+}
 
-	AoE = nullptr;
+void UCGameplayAbility_Pattern_Area::RemoveAllAoE()
+{
+	for (const FCPendingPatternHit& Pending : PendingHits) {
+		if (IsValid(Pending.AoE))
+			Pending.AoE->Deactivate();
+	}
+
+	PendingHits.Empty();
 }
