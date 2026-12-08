@@ -56,10 +56,9 @@ protected:
 	virtual void OnPatternHit() override;
 
 private:
-	FVector GetHitCenter() const;	
+	FVector GetHitCenter() const;
 	const FDataTableRowHandle& GetHitAttack(const FCPatternHit& Hit) const;
 	void RemoveAllAoE();
-
 
 protected:
 	// 몽타주 Pattern Hit의 시작 순서대로 씀
