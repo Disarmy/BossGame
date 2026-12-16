@@ -118,6 +118,21 @@ void ACAoE::Deactivate()
 	Destroy();
 }
 
+void ACAoE::Follow(AActor* InTarget, float InDuration)
+{
+	FollowTarget = InTarget;
+	FollowDuration = InDuration;
+	bAim = false;
+}
+
+void ACAoE::Aim(AActor* InTarget, float InDuration, float InYawOffset)
+{
+	FollowTarget = InTarget;
+	FollowDuration = InDuration;
+	AimYawOffset = InYawOffset;
+	bAim = true;
+}
+
 void ACAoE::BeginPlay()
 {
 	Super::BeginPlay();
@@ -130,6 +145,21 @@ void ACAoE::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 
 	FillElapsed += DeltaSeconds;
+
+	if (FollowTarget.IsValid() && FillElapsed <= FollowDuration) {
+		if (bAim) {
+			FVector ToTarget = FollowTarget->GetActorLocation() - GetActorLocation();
+			ToTarget.Z = 0.0f;
+			if (!ToTarget.IsNearlyZero())
+				SetActorRotation(FRotator(0.0f, ToTarget.Rotation().Yaw + AimYawOffset, 0.0f));
+		}
+		else {
+			FVector Location = FollowTarget->GetActorLocation();
+			Location.Z = GetActorLocation().Z;
+			SetActorLocation(Location);
+		}
+	}
+
 	const float Progress = FMath::Clamp(FillElapsed / FillDuration, 0.0f, 1.0f);
 
 	if (MaterialInstance)

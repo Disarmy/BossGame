@@ -26,6 +26,9 @@ public:
 	void FinishTelegraph();
 	void Deactivate();
 
+	void Follow(AActor* InTarget, float InDuration);
+	void Aim(AActor* InTarget, float InDuration, float InYawOffset);
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
@@ -66,4 +69,9 @@ private:
 	FTimerHandle EndTimer;
 	float FillDuration = 0.0f;
 	float FillElapsed = 0.0f;
+
+	TWeakObjectPtr<AActor> FollowTarget;
+	float FollowDuration = 0.0f;
+	float AimYawOffset = 0.0f;
+	bool bAim = false;
 };

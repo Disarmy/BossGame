@@ -4,6 +4,7 @@
 #include "CAttackData.h"
 #include "GameFramework/Character.h"
 #include "Components/CapsuleComponent.h"
+#include "Kismet/GameplayStatics.h"
 #include "DrawDebugHelpers.h"
 
 void UCGameplayAbility_Pattern_Area::EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled)
@@ -29,12 +30,28 @@ void UCGameplayAbility_Pattern_Area::OnPatternHitBegin(float Duration)
 	const FCPatternHit& Hit = Hits[Index];
 
 	const FRotator BossRotation(0.0f, Avatar->GetActorRotation().Yaw, 0.0f);
-	const FRotator HitRotation(0.0f, BossRotation.Yaw + Hit.Yaw, 0.0f);
+	APawn* Player = Hit.Center != ECPatternHitCenter::Boss ? UGameplayStatics::GetPlayerPawn(Avatar, 0) : nullptr;
+
+	FVector Center = GetHitCenter();
+	if (Player && (Hit.Center == ECPatternHitCenter::Player || Hit.Center == ECPatternHitCenter::FollowPlayer)) {
+		Center.X = Player->GetActorLocation().X;
+		Center.Y = Player->GetActorLocation().Y;
+	}
+	Center += BossRotation.RotateVector(FVector(Hit.Offset.X, Hit.Offset.Y, 0.0f));
+
+	float BaseYaw = BossRotation.Yaw;
+	if (Player && Hit.Center == ECPatternHitCenter::AimPlayer) {
+		FVector ToPlayer = Player->GetActorLocation() - Center;
+		ToPlayer.Z = 0.0f;
+		if (!ToPlayer.IsNearlyZero())
+			BaseYaw = ToPlayer.Rotation().Yaw;
+	}
+	const FRotator HitRotation(0.0f, BaseYaw + Hit.Yaw, 0.0f);
 
 	// 판정은 예고한 자리 그대로
 	FCPendingPatternHit& Pending = PendingHits.AddDefaulted_GetRef();
 	Pending.Index = Index;
-	Pending.Center = GetHitCenter() + BossRotation.RotateVector(FVector(Hit.Offset.X, Hit.Offset.Y, 0.0f));
+	Pending.Center = Center;
 	Pending.Forward = HitRotation.Vector();
 
 	if (!AoEClass) return;
@@ -51,6 +68,12 @@ void UCGameplayAbility_Pattern_Area::OnPatternHitBegin(float Duration)
 
 	const FCBossAttackData* Row = GetHitAttack(Hit).GetRow<FCBossAttackData>(GetName());
 	Pending.AoE->Telegraph(Hit.Area, Duration, Row ? Row->ResponseTag : FGameplayTag());
+
+	if (Hit.Center == ECPatternHitCenter::FollowPlayer)
+		Pending.AoE->Follow(Player, Duration * Hit.FollowRatio);
+	else if (Hit.Center == ECPatternHitCenter::AimPlayer)
+		Pending.AoE->Aim(Player, Duration * Hit.FollowRatio, Hit.Yaw);
+
 }
 
 void UCGameplayAbility_Pattern_Area::OnPatternHit()
@@ -65,8 +88,12 @@ void UCGameplayAbility_Pattern_Area::OnPatternHit()
 	const FCPatternHit& Hit = Hits[Pending.Index];
 	UWorld* World = Avatar->GetWorld();
 
+	FVector Center = Pending.Center;
+	if (Hit.Center == ECPatternHitCenter::FollowPlayer && IsValid(Pending.AoE))
+		Center = Pending.AoE->GetActorLocation() - FVector(0.0f, 0.0f, 1.0f);
+
 	TArray<AActor*> Targets;
-	Hit.Area.GetTargets(World, Pending.Center, Pending.Forward, Avatar, Targets);
+	Hit.Area.GetTargets(World, Center, Pending.Forward, Avatar, Targets);
 
 	const FDataTableRowHandle& HitAttack = GetHitAttack(Hit);
 	for (AActor* Target : Targets)
@@ -77,9 +104,9 @@ void UCGameplayAbility_Pattern_Area::OnPatternHit()
 
 	if (CDebug::bDrawHit) {
 		const FColor Color = Targets.IsEmpty() ? FColor::Green : FColor::Red;
-		DrawDebugCircle(World, Pending.Center, Hit.Area.Radius, 32, Color, false, 1.0f, 0, 2.0f, FVector::ForwardVector, FVector::RightVector, false);
+		DrawDebugCircle(World, Center, Hit.Area.Radius, 32, Color, false, 1.0f, 0, 2.0f, FVector::ForwardVector, FVector::RightVector, false);
 		if (Hit.Area.InnerRadius > 0.0f)
-			DrawDebugCircle(World, Pending.Center, Hit.Area.InnerRadius, 32, Color, false, 1.0f, 0, 2.0f, FVector::ForwardVector, FVector::RightVector, false);
+			DrawDebugCircle(World, Center, Hit.Area.InnerRadius, 32, Color, false, 1.0f, 0, 2.0f, FVector::ForwardVector, FVector::RightVector, false);
 	}
 }
 
