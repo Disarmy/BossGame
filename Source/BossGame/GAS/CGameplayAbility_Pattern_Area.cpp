@@ -73,7 +73,6 @@ void UCGameplayAbility_Pattern_Area::OnPatternHitBegin(float Duration)
 		Pending.AoE->Follow(Player, Duration * Hit.FollowRatio);
 	else if (Hit.Center == ECPatternHitCenter::AimPlayer)
 		Pending.AoE->Aim(Player, Duration * Hit.FollowRatio, Hit.Yaw);
-
 }
 
 void UCGameplayAbility_Pattern_Area::OnPatternHit()
@@ -88,12 +87,18 @@ void UCGameplayAbility_Pattern_Area::OnPatternHit()
 	const FCPatternHit& Hit = Hits[Pending.Index];
 	UWorld* World = Avatar->GetWorld();
 
+	// 따라간 장판은 멈춘 자리와 방향으로 판정
 	FVector Center = Pending.Center;
-	if (Hit.Center == ECPatternHitCenter::FollowPlayer && IsValid(Pending.AoE))
-		Center = Pending.AoE->GetActorLocation() - FVector(0.0f, 0.0f, 1.0f);
+	FVector Forward = Pending.Forward;
+	if (IsValid(Pending.AoE)) {
+		if (Hit.Center == ECPatternHitCenter::FollowPlayer)
+			Center = Pending.AoE->GetActorLocation() - FVector(0.0f, 0.0f, 1.0f);
+		else if (Hit.Center == ECPatternHitCenter::AimPlayer)
+			Forward = Pending.AoE->GetActorForwardVector();
+	}
 
 	TArray<AActor*> Targets;
-	Hit.Area.GetTargets(World, Center, Pending.Forward, Avatar, Targets);
+	Hit.Area.GetTargets(World, Center, Forward, Avatar, Targets);
 
 	const FDataTableRowHandle& HitAttack = GetHitAttack(Hit);
 	for (AActor* Target : Targets)

@@ -17,7 +17,6 @@ enum class ECPatternHitCenter : uint8
 	AimPlayer		// 중심은 보스, 차오르는동안 플레이어 쪽으로
 };
 
-// 패턴 하나당 공격 한 번
 USTRUCT(BlueprintType)
 struct FCPatternHit
 {
@@ -34,7 +33,7 @@ struct FCPatternHit
 		EditCondition = "Center == ECPatternHitCenter::FollowPlayer || Center == ECPatternHitCenter::AimPlayer", EditConditionHides))
 	float FollowRatio = 0.7f;
 
-	// 보스 기준 X 앞쪽, Y 오른쪽
+	// Offset에서 보스 방향 기준 X 앞쪽, Y 오른쪽
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	FVector2D Offset = FVector2D::ZeroVector;
 
