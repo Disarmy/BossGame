@@ -21,6 +21,10 @@ struct FCStateTree_Task_RandomPatternInstanceData
 	UPROPERTY(EditAnywhere, Category = "Parameter", meta = (Categories = "Ability.Boss.Phase"))
 	FGameplayTag PhaseTag;
 
+	// 에셋 태그에 이 태그가 있는 패턴은 쓸 수 있으면 랜덤보다 먼저 고름
+	UPROPERTY(EditAnywhere, Category = "Parameter", meta = (Categories = "Ability.Boss"))
+	FGameplayTag PriorityTag;
+
 	UPROPERTY()
 	TObjectPtr<UAbilitySystemComponent> AbilitySystemComponent;
 

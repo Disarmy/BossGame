@@ -20,6 +20,7 @@ EStateTreeRunStatus FCStateTree_Task_RandomPattern::EnterState(FStateTreeExecuti
 
 	// 쿨타임, 차단 태그 등을 통과한 이 페이즈의 패턴만 후보
 	TArray<FGameplayAbilitySpecHandle> Candidates;
+	TArray<FGameplayAbilitySpecHandle> PriorityCandidates;
 	for (const FGameplayAbilitySpec& Spec : ASC->GetActivatableAbilities())
 	{
 		const UGameplayAbility* Ability = Spec.Ability;
@@ -30,13 +31,18 @@ EStateTreeRunStatus FCStateTree_Task_RandomPattern::EnterState(FStateTreeExecuti
 		if (InstanceData.PhaseTag.IsValid() && !Tags.HasTagExact(InstanceData.PhaseTag)) continue;
 		if (!Ability->CanActivateAbility(Spec.Handle, ASC->AbilityActorInfo.Get())) continue;
 
-		Candidates.Add(Spec.Handle);
+		if (InstanceData.PriorityTag.IsValid() && Tags.HasTagExact(InstanceData.PriorityTag))
+			PriorityCandidates.Add(Spec.Handle);
+		else
+			Candidates.Add(Spec.Handle);
 	}
 
-	// 전부 쿨타임이면 실패, 휴식 뒤 다시 고름
-	if (Candidates.IsEmpty()) return EStateTreeRunStatus::Failed;
+	// 우선 패턴이 쿨타임에서 돌아오면 다음 차례에 바로 씀
+	const TArray<FGameplayAbilitySpecHandle>& Pool = PriorityCandidates.IsEmpty() ? Candidates : PriorityCandidates;
+	// 전부 쿨타임이면 실패
+	if (Pool.IsEmpty()) return EStateTreeRunStatus::Failed;
 
-	const FGameplayAbilitySpecHandle Handle = Candidates[FMath::RandRange(0, Candidates.Num() - 1)];
+	const FGameplayAbilitySpecHandle Handle = Pool[FMath::RandRange(0, Pool.Num() - 1)];
 	if (!ASC->TryActivateAbility(Handle)) return EStateTreeRunStatus::Failed;
 
 	InstanceData.ActiveHandle = Handle;
