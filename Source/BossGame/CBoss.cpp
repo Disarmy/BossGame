@@ -1,5 +1,6 @@
 #include "CBoss.h"
 #include "CTypes.h"
+#include "CAoE.h"
 #include "CStencilComponent.h"
 #include "GAS/CAttributeSet.h"
 #include "GAS/CGameplayTags.h"
@@ -70,6 +71,22 @@ void ACBoss::SetWeaponState(const FGameplayTag& NewState)
 	AbilitySystemComponent->SetLooseGameplayTagCount(WeaponState, 1);
 
 	ApplyWeaponMeshes();
+}
+
+void ACBoss::AddPersistentAoE(ACAoE* AoE)
+{
+	// 시간이 다 돼서 사라진 장판은 정리
+	PersistentAoEs.RemoveAll([](const TWeakObjectPtr<ACAoE>& Ptr) { return !Ptr.IsValid(); });
+	PersistentAoEs.Add(AoE);
+}
+
+void ACBoss::RemoveAllPersistentAoE()
+{
+	for (const TWeakObjectPtr<ACAoE>& AoE : PersistentAoEs) {
+		if (AoE.IsValid())
+			AoE->Deactivate();
+	}
+	PersistentAoEs.Empty();
 }
 
 void ACBoss::BeginPlay()

@@ -39,7 +39,18 @@ struct FCPatternHit
 
 	// 범위 방향만 돌림 (보스 정면 기준, AimPlayer는 플레이어 기준, 오른쪽이 +)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	float Yaw = 0.0f;
+	float Yaw = 0.0f;	
+	
+	// 예고가 끝난 뒤 남아서 주기적으로 치는 시간, 0이면 한 번 치고 사라짐 (AoE Class가 있어야 남음)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (ClampMin = "0"))
+	float PersistDuration = 0.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (ClampMin = "0.1", EditCondition = "PersistDuration > 0", EditConditionHides))
+	float PersistInterval = 1.0f;
+
+	// 패턴이 끝나도 남고 긴 그로기 때 지움
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (EditCondition = "PersistDuration > 0", EditConditionHides))
+	bool bKeepAfterPattern = false;
 
 	// 비우면 패턴의 Attack
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (RowType = "/Script/BossGame.CBossAttackData"))
@@ -89,6 +100,10 @@ protected:
 private:
 	UPROPERTY()
 	TArray<FCPendingPatternHit> PendingHits;
+
+	// 패턴 동안 남는 장판
+	UPROPERTY()
+	TArray<TObjectPtr<ACAoE>> PersistentAoEs;
 
 	int32 NextHitIndex = 0;
 };

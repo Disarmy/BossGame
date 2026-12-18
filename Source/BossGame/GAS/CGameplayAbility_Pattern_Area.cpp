@@ -1,6 +1,7 @@
 #include "GAS/CGameplayAbility_Pattern_Area.h"
 #include "BossGame.h"
 #include "CAoE.h"
+#include "CBoss.h"
 #include "CAttackData.h"
 #include "GameFramework/Character.h"
 #include "Components/CapsuleComponent.h"
@@ -9,7 +10,7 @@
 
 void UCGameplayAbility_Pattern_Area::EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled)
 {
-	// 타격 전에 패턴이 끝나거나 취소되면 장판도 같이 사라짐
+	// 타격 전에 패턴이 끝나거나 취소되면 장판이 전부 같이 사라짐
 	RemoveAllAoE();
 	NextHitIndex = 0;
 
@@ -85,6 +86,21 @@ void UCGameplayAbility_Pattern_Area::OnPatternHit()
 	PendingHits.RemoveAt(0);
 
 	const FCPatternHit& Hit = Hits[Pending.Index];
+
+	const FDataTableRowHandle& HitAttack = GetHitAttack(Hit);
+
+	// 남는 장판은 장판이 멈춘 자리에서 직접 침
+	if (Hit.PersistDuration > 0.0f && IsValid(Pending.AoE)) {
+		Pending.AoE->Persist(Hit.PersistDuration, Hit.PersistInterval, MakeDamageSpec(DamageEffect, HitAttack));
+
+		ACBoss* Boss = Hit.bKeepAfterPattern ? Cast<ACBoss>(Avatar) : nullptr;
+		if (Boss)
+			Boss->AddPersistentAoE(Pending.AoE);
+		else
+			PersistentAoEs.Add(Pending.AoE);
+		return;
+	}
+
 	UWorld* World = Avatar->GetWorld();
 
 	// 따라간 장판은 멈춘 자리와 방향으로 판정
@@ -100,7 +116,6 @@ void UCGameplayAbility_Pattern_Area::OnPatternHit()
 	TArray<AActor*> Targets;
 	Hit.Area.GetTargets(World, Center, Forward, Avatar, Targets);
 
-	const FDataTableRowHandle& HitAttack = GetHitAttack(Hit);
 	for (AActor* Target : Targets)
 		ApplyDamageEffect(Target, DamageEffect, HitAttack);
 
@@ -137,6 +152,11 @@ void UCGameplayAbility_Pattern_Area::RemoveAllAoE()
 		if (IsValid(Pending.AoE))
 			Pending.AoE->Deactivate();
 	}
-
 	PendingHits.Empty();
+
+	for (ACAoE* AoE : PersistentAoEs) {
+		if (IsValid(AoE))
+			AoE->Deactivate();
+	}
+	PersistentAoEs.Empty();
 }

@@ -9,6 +9,7 @@
 class UGameplayAbility;
 class UStaticMesh;
 class UStaticMeshComponent;
+class ACAoE;
 
 USTRUCT(BlueprintType)
 struct FCBossWeaponMeshes
@@ -38,6 +39,9 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Weapon")
 	FGameplayTag GetWeaponState() const { return WeaponState; }
+	// 패턴이 끝나도 남는 장판, 긴 그로기 때 한 번에 지움
+	void AddPersistentAoE(ACAoE* AoE);
+	void RemoveAllPersistentAoE();
 
 protected:
 	virtual void BeginPlay() override;
@@ -46,6 +50,7 @@ private:
 	void OnHPChanged(const FOnAttributeChangeData& Data);
 	void ApplyWeaponMeshes();
 	UStaticMeshComponent* CreateWeaponComponent(FName Name, FName Socket);
+
 
 protected:	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
@@ -68,4 +73,5 @@ private:
 	int32 Phase = 1;
 	bool bPhaseChanging = false;
 	FGameplayTag WeaponState;
+	TArray<TWeakObjectPtr<ACAoE>> PersistentAoEs;
 };
