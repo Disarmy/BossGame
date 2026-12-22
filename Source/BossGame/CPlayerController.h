@@ -43,7 +43,13 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Move")
 	float StopDistance = 30.0f;   // 캡슐끼리 닿기 직전 여유
 
+	// 누르고 있는 동안 이동을 다시 요청하는 간격(초)
+	UPROPERTY(EditDefaultsOnly, Category = "Move")
+	float MoveInterval = 0.1f;
+
 private:
 	// 캔슬 구간(State.CanCancel)에서 끊을 수 있는 동작
 	FGameplayTagContainer CancelTags;
+
+	double NextMoveTime = 0.0;
 };

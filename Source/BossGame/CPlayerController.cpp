@@ -70,6 +70,10 @@ void ACPlayerController::OnMove(const FInputActionValue & Value)
 	const UAbilitySystemComponent* ASC = Unit->GetAbilitySystemComponent();
 	if (ASC && ASC->HasMatchingGameplayTag(CTags::Lock_Move)) return;
 
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (Now < NextMoveTime) return;
+	NextMoveTime = Now + MoveInterval;
+
 	FHitResult Hit;
 	// Cursor 채널
 	if (GetHitResultUnderCursor(ECC_Cursor, false, Hit) == false)
@@ -96,6 +100,9 @@ void ACPlayerController::OnMove(const FInputActionValue & Value)
 
 void ACPlayerController::OnMoveStarted(const FInputActionValue& Value)
 {
+	// 새로 누르면 바로 이동
+	NextMoveTime = 0.0;
+
 	UAbilitySystemComponent* ASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetPawn());
 	if (ASC && ASC->HasMatchingGameplayTag(CTags::Lock_Move))
 		TryCancelCurAction(ASC);
