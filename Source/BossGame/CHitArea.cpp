@@ -14,7 +14,6 @@ bool FCHitArea::Contains(const FVector& Center, const FVector& Forward, const FV
 
 	const float CosHalf = FMath::Cos(FMath::DegreesToRadians(Angle * 0.5f));
 	return FVector::DotProduct(Forward, ToPoint / Dist) >= CosHalf;
-
 }
 
 void FCHitArea::GetTargets(const UWorld* World, const FVector& Center, const FVector& Forward, const AActor* Ignore, TArray<AActor*>& OutTargets) const

@@ -10,7 +10,7 @@
 
 void UCGameplayAbility_Pattern_Area::EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled)
 {
-	// 타격 전에 패턴이 끝나거나 취소되면 장판이 전부 같이 사라짐
+	// 패턴이 끝나거나 취소되면 예고 중인 장판과 패턴 동안 남는 장판을 지움
 	RemoveAllAoE();
 	NextHitIndex = 0;
 
