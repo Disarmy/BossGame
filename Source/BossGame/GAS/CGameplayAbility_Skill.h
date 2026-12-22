@@ -35,9 +35,6 @@ protected:
 	// GA가 끝난 뒤에도 데미지를 주는 것(장판, 투사체)에 넘길 Spec
 	FGameplayEffectSpecHandle MakeSkillDamageSpec() const;
 
-protected:
-	// 장판, 투사체처럼 범위 판정 밖에서 맞힌 대상에게 이 스킬의 데미지를 줄 때
-	UFUNCTION(BlueprintCallable, Category = "Damage")
 	void ApplySkillDamage(AActor* Target);
 
 private:

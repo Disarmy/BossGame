@@ -18,8 +18,7 @@ protected:
 	virtual void BeginPlay() override;
 
 public:
-	UFUNCTION(BlueprintCallable, Category = "Stencil")
-	void SetStencil(EStencilType Type, bool bIncludeAttached = true);
+	void SetStencil(EStencilType Type);
 
 	void Refresh() { SetStencil(StencilType); }
 

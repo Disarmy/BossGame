@@ -6,12 +6,10 @@
 #include "GameFramework/Character.h"
 #include "Components/SkeletalMeshComponent.h"
 
-// Sets default values
 ACWeapon::ACWeapon()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bStartWithTickEnabled = false;
-	SetActorTickEnabled(false);
 
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 

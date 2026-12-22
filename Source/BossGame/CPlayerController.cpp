@@ -154,11 +154,8 @@ void ACPlayerController::OnAbilityInput(FGameplayTag InputTag)
 	}
 }
 
-bool ACPlayerController::TryCancelCurAction(UAbilitySystemComponent* ASC)
+void ACPlayerController::TryCancelCurAction(UAbilitySystemComponent* ASC)
 {
-	if (!ASC || !ASC->HasMatchingGameplayTag(CTags::State_CanCancel))
-		return false;
-
-	ASC->CancelAbilities(&CancelTags);
-	return true;
+	if (ASC && ASC->HasMatchingGameplayTag(CTags::State_CanCancel))
+		ASC->CancelAbilities(&CancelTags);
 }
