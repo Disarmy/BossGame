@@ -13,13 +13,6 @@ void UCStencilComponent::BeginPlay()
 	SetStencil(StencilType);
 }
 
-void UCStencilComponent::OnRegister()
-{
-	Super::OnRegister();
-
-	SetStencil(StencilType);
-}
-
 void UCStencilComponent::SetStencil(EStencilType Type, bool bIncludeAttached)
 {
 	StencilType = Type;

@@ -12,13 +12,10 @@ class BOSSGAME_API UCStencilComponent : public UActorComponent
 	GENERATED_BODY()
 
 public:	
-	// Sets default values for this component's properties
 	UCStencilComponent();
 
 protected:
-	// Called when the game starts
 	virtual void BeginPlay() override;
-	virtual void OnRegister() override;
 
 public:
 	UFUNCTION(BlueprintCallable, Category = "Stencil")
