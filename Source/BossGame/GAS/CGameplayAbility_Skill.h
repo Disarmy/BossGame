@@ -7,8 +7,8 @@
 
 class UGameplayEffect;
 
-// 스킬 공통 부모: 스킬 이름 기준 쿨타임, 캐릭터 기준 범위 판정
-UCLASS()
+// 스킬 공통 부모: 스킬 이름 기준 쿨타임과 데미지, 판정은 자식이 정함
+UCLASS(Abstract, HideCategories = (Input))
 class BOSSGAME_API UCGameplayAbility_Skill : public UCGameplayAbility
 {
 	GENERATED_BODY()
