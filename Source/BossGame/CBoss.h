@@ -7,6 +7,21 @@
 #include "CBoss.generated.h"
 
 class UGameplayAbility;
+class UStaticMesh;
+class UStaticMeshComponent;
+class ACAoE;
+
+USTRUCT(BlueprintType)
+struct FCBossWeaponMeshes
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, Category = "Weapon")
+	TObjectPtr<UStaticMesh> RightHand;
+
+	UPROPERTY(EditAnywhere, Category = "Weapon")
+	TObjectPtr<UStaticMesh> LeftHand;
+};
 
 UCLASS()
 class BOSSGAME_API ACBoss : public ACEnemy
@@ -24,14 +39,26 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "Weapon")
 	FGameplayTag GetWeaponState() const { return WeaponState; }
+	// 패턴이 끝나도 남는 장판, 긴 그로기 때 한 번에 지움
+	void AddPersistentAoE(ACAoE* AoE);
+	void RemoveAllPersistentAoE();
 
 protected:
 	virtual void BeginPlay() override;
 
 private:
 	void OnHPChanged(const FOnAttributeChangeData& Data);
+	void ApplyWeaponMeshes();
+	UStaticMeshComponent* CreateWeaponComponent(FName Name, FName Socket);
 
-protected:
+
+protected:	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UStaticMeshComponent> RightWeapon;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UStaticMeshComponent> LeftWeapon;
+
 	// 1페이즈 HP가 이 비율에 닿으면 전환
 	UPROPERTY(EditDefaultsOnly, Category = "Phase")
 	float PhaseHPRatio = 0.6f;
@@ -39,8 +66,12 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Phase")
 	TSubclassOf<UGameplayAbility> PhaseChangeAbility;
 
+	UPROPERTY(EditDefaultsOnly, Category = "Weapon", meta = (Categories = "State.Weapon"))
+	TMap<FGameplayTag, FCBossWeaponMeshes> WeaponMeshes;
+
 private:
 	int32 Phase = 1;
 	bool bPhaseChanging = false;
 	FGameplayTag WeaponState;
+	TArray<TWeakObjectPtr<ACAoE>> PersistentAoEs;
 };

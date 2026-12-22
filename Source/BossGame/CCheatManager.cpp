@@ -49,6 +49,20 @@ void UCCheatManager::BossPattern(const FString& Name)
 	ASC->TryActivateAbility(Found);
 }
 
+void UCCheatManager::BossWeapon(const FString& Name)
+{
+	ACBoss* Boss = FindBoss();
+	if (!Boss) return;
+
+	const FGameplayTag Tag = FGameplayTag::RequestGameplayTag(*FString::Printf(TEXT("State.Weapon.%s"), *Name), false);
+	if (!Tag.IsValid()) {
+		UE_LOG(LogTemp, Warning, TEXT("BossWeapon: no tag State.Weapon.%s"), *Name);
+		return;
+	}
+
+	Boss->SetWeaponState(Tag);
+}
+
 ACBoss* UCCheatManager::FindBoss() const
 {
 	for (TActorIterator<ACBoss> It(GetWorld()); It; ++It)

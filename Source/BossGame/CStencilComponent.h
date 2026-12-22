@@ -1,5 +1,3 @@
-// Fill out your copyright notice in the Description page of Project Settings.
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -27,6 +25,10 @@ public:
 	void SetStencil(EStencilType Type, bool bIncludeAttached = true);
 
 	void Refresh() { SetStencil(StencilType); }
+
+public:
+	static inline const FName KeepOwnStencilTag = TEXT("KeepOwnStencil");
+
 private:
 	UPROPERTY(EditAnywhere, Category = "Stencil")
 	EStencilType StencilType = EStencilType::None;

@@ -39,7 +39,7 @@ void UCAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackD
 
 			// 밀어내기: 공격자 중심에서 바깥으로
 			const float Knockback = Data.EffectSpec.GetSetByCallerMagnitude(CTags::Data_Knockback, false, 0.0f);
-			if (Knockback > 0.0f && Instigator && Unit) {
+			if (!FMath::IsNearlyZero(Knockback) && Instigator && Unit) {
 				const float KnockbackDuration = Data.EffectSpec.GetSetByCallerMagnitude(CTags::Data_KnockbackDuration, false, 0.3f);
 				Unit->ApplyKnockback(Instigator->GetActorLocation(), Knockback, KnockbackDuration);
 			}

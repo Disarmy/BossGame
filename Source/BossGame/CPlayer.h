@@ -5,7 +5,7 @@
 #include "GameplayTagContainer.h"
 #include "CPlayer.generated.h"
 
-class USpringArmComponent;
+class UCSpringArmComponent;
 class UCameraComponent;
 class UCGameplayAbility;
 class UMotionWarpingComponent;
@@ -19,6 +19,7 @@ public:
 	ACPlayer();
 
 protected:
+	virtual void BeginPlay() override;
 	virtual void PossessedBy(AController* NewController) override;
 
 public:
@@ -28,7 +29,7 @@ public:
 
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
-	TObjectPtr<USpringArmComponent> SpringArm;
+	TObjectPtr<UCSpringArmComponent> SpringArm;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UCameraComponent> Camera;

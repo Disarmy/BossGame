@@ -20,6 +20,10 @@ public:
 	UFUNCTION(Exec)
 	void BossPattern(const FString& Name);
 
+	// 무기 상태 변경
+	UFUNCTION(Exec)
+	void BossWeapon(const FString& Name);
+
 private:
 	ACBoss* FindBoss() const;
 };
