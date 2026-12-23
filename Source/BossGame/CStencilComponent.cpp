@@ -13,14 +13,7 @@ void UCStencilComponent::BeginPlay()
 	SetStencil(StencilType);
 }
 
-void UCStencilComponent::OnRegister()
-{
-	Super::OnRegister();
-
-	SetStencil(StencilType);
-}
-
-void UCStencilComponent::SetStencil(EStencilType Type, bool bIncludeAttached)
+void UCStencilComponent::SetStencil(EStencilType Type)
 {
 	StencilType = Type;
 	AActor* Owner = GetOwner();
@@ -45,11 +38,9 @@ void UCStencilComponent::SetStencil(EStencilType Type, bool bIncludeAttached)
 
 	Apply(Owner);
 
-	if (bIncludeAttached)
-	{
-		TArray<AActor*> Attached;
-		Owner->GetAttachedActors(Attached, true, true);
-		for (AActor* Child : Attached)
-			Apply(Child);
+	TArray<AActor*> Attached;
+	Owner->GetAttachedActors(Attached, true, true);
+	for (AActor* Child : Attached) {
+		Apply(Child);
 	}
 }

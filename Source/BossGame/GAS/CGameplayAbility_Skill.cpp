@@ -1,5 +1,6 @@
 #include "GAS/CGameplayAbility_Skill.h"
 #include "GAS/CGameplayTags.h"
+#include "CUnit.h"
 #include "AbilitySystemComponent.h"
 #include "Abilities/Tasks/AbilityTask_WaitGameplayEvent.h"
 
@@ -22,19 +23,7 @@ const FGameplayTagContainer* UCGameplayAbility_Skill::GetCooldownTags() const
 void UCGameplayAbility_Skill::ApplyCooldown(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
 	const FGameplayAbilityActivationInfo ActivationInfo) const
 {
-	UGameplayEffect* CooldownGE = GetCooldownGameplayEffect();
-	if (!CooldownGE) return;
-
-	if (CooldownTags.IsEmpty()) {
-		UE_LOG(LogTemp, Warning, TEXT("%s: CooldownTags is empty, cooldown not applied"), *GetName());
-		return;
-	}
-
-	// 공용 GE_Cooldown_Skill 하나에 이 스킬의 태그와 시간을 실어서 적용
-	FGameplayEffectSpecHandle Spec = MakeOutgoingGameplayEffectSpec(CooldownGE->GetClass(), GetAbilityLevel());
-	Spec.Data->DynamicGrantedTags.AppendTags(CooldownTags);
-	Spec.Data->SetSetByCallerMagnitude(CTags::Data_Cooldown, CooldownDuration);
-	ApplyGameplayEffectSpecToOwner(Handle, ActorInfo, ActivationInfo, Spec);
+	ApplyTagCooldown(Handle, ActorInfo, ActivationInfo, CooldownTags, CooldownDuration);
 }
 
 void UCGameplayAbility_Skill::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo,
@@ -73,6 +62,7 @@ bool UCGameplayAbility_Skill::StartCast()
 		return false;
 
 	FaceAim();
+
 	return true;
 }
 
@@ -84,6 +74,24 @@ FGameplayEffectSpecHandle UCGameplayAbility_Skill::MakeSkillDamageSpec() const
 void UCGameplayAbility_Skill::ApplySkillDamage(AActor* Target)
 {
 	ApplyDamageEffect(Target, DamageEffect, Attack);
+}
+
+FVector UCGameplayAbility_Skill::GetClampedAimLocation(float MaxDistance) const
+{
+	const ACUnit* Unit = GetUnit();
+	if (!Unit) return FVector::ZeroVector;
+
+	const FVector Start = Unit->GetActorLocation();
+
+	// 조준 실패 시 정면 최대 거리
+	FVector AimLocation;
+	if (!GetAimLocation(AimLocation))
+		return Start + Unit->GetActorForwardVector() * MaxDistance;
+
+	FVector ToAim = AimLocation - Start;
+	ToAim.Z = 0.0f;
+
+	return Start + ToAim.GetClampedToMaxSize(MaxDistance);
 }
 
 void UCGameplayAbility_Skill::OnSkillHitEvent(FGameplayEventData EventData)

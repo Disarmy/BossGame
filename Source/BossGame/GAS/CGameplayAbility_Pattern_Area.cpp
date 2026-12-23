@@ -10,7 +10,7 @@
 
 void UCGameplayAbility_Pattern_Area::EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled)
 {
-	// 타격 전에 패턴이 끝나거나 취소되면 장판이 전부 같이 사라짐
+	// 패턴이 끝나거나 취소되면 예고 중인 장판과 패턴 동안 남는 장판을 지움
 	RemoveAllAoE();
 	NextHitIndex = 0;
 
@@ -122,12 +122,8 @@ void UCGameplayAbility_Pattern_Area::OnPatternHit()
 	if (IsValid(Pending.AoE))
 		Pending.AoE->FinishTelegraph();
 
-	if (CDebug::bDrawHit) {
-		const FColor Color = Targets.IsEmpty() ? FColor::Green : FColor::Red;
-		DrawDebugCircle(World, Center, Hit.Area.Radius, 32, Color, false, 1.0f, 0, 2.0f, FVector::ForwardVector, FVector::RightVector, false);
-		if (Hit.Area.InnerRadius > 0.0f)
-			DrawDebugCircle(World, Center, Hit.Area.InnerRadius, 32, Color, false, 1.0f, 0, 2.0f, FVector::ForwardVector, FVector::RightVector, false);
-	}
+	// 디버그
+	Hit.Area.DrawDebug(World, Center, Forward, !Targets.IsEmpty(), 1.0f);
 }
 
 FVector UCGameplayAbility_Pattern_Area::GetHitCenter() const

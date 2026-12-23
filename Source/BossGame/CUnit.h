@@ -34,15 +34,11 @@ protected:
 	virtual void Tick(float DeltaSeconds) override;
 
 private:
+	void EquipWeapon(TSubclassOf<ACWeapon> EquipWeaponClass);
+	void DropWeapon();
 	void InitAbilitySystem();
 
 public:
-	UFUNCTION(BlueprintCallable, Category = "Weapon")
-	void EquipWeapon(TSubclassOf<ACWeapon> EquipWeaponClass);
-
-	UFUNCTION(BlueprintCallable, Category = "Weapon")
-	void DropWeapon();
-
 	UFUNCTION(BlueprintPure, Category = "Animation")
 	UAnimMontage* GetHitReactMontage() const { return HitReactMontage; }
 

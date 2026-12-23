@@ -18,11 +18,11 @@ struct FCAttackData : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (Categories = "Data.HitReact"))
 	FGameplayTag HitReactTag;
 
-	// 공격자 중심에서 바깥으로 밀려나는 거리 -면 끌어옴
+	// 공격자 중심에서 밀려나는 거리 음수면 끌어옴 (cm)
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	float Knockback = 0.0f;
 
-	// 밀려나는 데 걸리는 시간
+	// 밀려나는 데 걸리는 시간 (초)
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (ClampMin = "0.05"))
 	float KnockbackDuration = 0.3f;
 };

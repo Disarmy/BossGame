@@ -3,7 +3,6 @@
 #include "CUnit.h"
 #include "BossGame.h"
 #include "MotionWarpingComponent.h"
-#include "Engine/OverlapResult.h"
 #include "Abilities/Tasks/AbilityTask_WaitGameplayEvent.h"
 #include "DrawDebugHelpers.h"
 
@@ -56,44 +55,23 @@ void UCGameplayAbility_Skill_Area::OnSkillHit()
 	const FVector Forward = Unit->GetActorForwardVector().GetSafeNormal2D();
 	const FVector Center = Unit->GetActorLocation() + Forward * HitForwardOffset;
 
-	// 바깥 반지름 구로 후보를 모은 뒤 수학 검사 (자기 자신 제외)
-	TArray<FOverlapResult> Overlaps;
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(SkillHit), false, Unit);
-	World->OverlapMultiByObjectType(Overlaps, Center, FQuat::Identity,
-		FCollisionObjectQueryParams(ECC_Pawn), FCollisionShape::MakeSphere(HitRadius), Params);
+	TArray<AActor*> Targets;
+	Area.GetTargets(World, Center, Forward, Unit, Targets);
 
-	TSet<AActor*> HitActors;   // 컴포넌트가 여러 개 걸려도 대상당 한 번
-	for (const FOverlapResult& Overlap : Overlaps) {
-		AActor* Target = Overlap.GetActor();
-		if (!Target || HitActors.Contains(Target)) continue;
-		if (bInSkillHit && SkillHitActors.Contains(Target)) continue;
-
-		if (!Area.Contains(Center, Forward, Target->GetActorLocation(), Target->GetSimpleCollisionRadius()))
-			continue;
-
-		HitActors.Add(Target);
-		if (bInSkillHit)
+	bool bAnyHit = false;
+	for (AActor* Target : Targets) {
+		// 구간 판정 중에는 대상당 한 번
+		if (bInSkillHit) {
+			if (SkillHitActors.Contains(Target)) continue;
 			SkillHitActors.Add(Target);
+		}
 
+		bAnyHit = true;
 		ApplySkillDamage(Target);
 	}
 
-#if ENABLE_DRAW_DEBUG
-	if (CDebug::bDrawHit) {
-		const float LifeTime = bInSkillHit ? -1.0f : 1.0f;
-		const FColor Color = HitActors.IsEmpty() ? FColor::Green : FColor::Red;
-		DrawDebugCircle(World, Center, HitRadius, 32, Color, false, LifeTime, 0, 2.0f, FVector::ForwardVector, FVector::RightVector, false);
-		if (HitInnerRadius > 0.0f)
-			DrawDebugCircle(World, Center, HitInnerRadius, 32, Color, false, LifeTime, 0, 2.0f, FVector::ForwardVector, FVector::RightVector, false);
-		if (HitAngle < 360.0f) {
-			for (const float Sign : { -1.0f, 1.0f }) {
-				const FVector Edge = Forward.RotateAngleAxis(Sign * HitAngle * 0.5f, FVector::UpVector);
-				DrawDebugLine(World, Center, Center + Edge * HitRadius, Color, false, LifeTime, 0, 2.0f);
-			}
-		}
-	}
-#endif
-
+	// 디버그
+	Area.DrawDebug(World, Center, Forward, bAnyHit, bInSkillHit ? -1.0f : 1.0f);
 }
 
 FCHitArea UCGameplayAbility_Skill_Area::MakeHitArea() const
@@ -114,19 +92,7 @@ void UCGameplayAbility_Skill_Area::SetWarpTarget()
 	UMotionWarpingComponent* Warp = Unit ? Unit->FindComponentByClass<UMotionWarpingComponent>() : nullptr;
 	if (!Warp) return;
 
-	const FVector Start = Unit->GetActorLocation();
-
-	// 조준 실패 시 정면 최대 거리
-	FVector Target = Start + Unit->GetActorForwardVector() * WarpMaxDistance;
-
-	FVector AimLocation;
-	if (GetAimLocation(AimLocation)) {
-		FVector ToAim = AimLocation - Start;
-		ToAim.Z = 0.0f;
-		Target = Start + ToAim.GetClampedToMaxSize(WarpMaxDistance);
-	}
-
-	Warp->AddOrUpdateWarpTargetFromLocationAndRotation(WarpTargetName, Target, Unit->GetActorRotation());
+	Warp->AddOrUpdateWarpTargetFromLocationAndRotation(WarpTargetName, GetClampedAimLocation(WarpMaxDistance), Unit->GetActorRotation());
 }
 
 void UCGameplayAbility_Skill_Area::OnSkillHitBegin(FGameplayEventData EventData)

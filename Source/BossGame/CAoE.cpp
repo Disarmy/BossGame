@@ -64,12 +64,8 @@ void ACAoE::Hit()
 			SourceASC->ApplyGameplayEffectSpecToTarget(*DamageSpec.Data.Get(), TargetASC);
 	}
 
-#if ENABLE_DRAW_DEBUG
-	if (CDebug::bDrawHit) {
-		const FColor Color = Targets.IsEmpty() ? FColor::Green : FColor::Red;
-		DrawDebugCircle(GetWorld(), Center, Area.Radius, 32, Color, false, 0.3f, 0, 2.0f, FVector::ForwardVector, FVector::RightVector, false);
-	}
-#endif
+	// 디버그
+	Area.DrawDebug(GetWorld(), Center, GetActorForwardVector(), !Targets.IsEmpty(), 0.3f);
 }
 
 void ACAoE::ApplyArea(const FCHitArea& InArea)

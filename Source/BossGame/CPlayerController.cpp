@@ -70,6 +70,10 @@ void ACPlayerController::OnMove(const FInputActionValue & Value)
 	const UAbilitySystemComponent* ASC = Unit->GetAbilitySystemComponent();
 	if (ASC && ASC->HasMatchingGameplayTag(CTags::Lock_Move)) return;
 
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (Now < NextMoveTime) return;
+	NextMoveTime = Now + MoveInterval;
+
 	FHitResult Hit;
 	// Cursor 채널
 	if (GetHitResultUnderCursor(ECC_Cursor, false, Hit) == false)
@@ -77,7 +81,7 @@ void ACPlayerController::OnMove(const FInputActionValue & Value)
 
 	FVector Destination = Hit.Location;
 
-	// 유닛(보스, 몹)을 클릭하면 그 둘레의 가장 가까운 지점으로
+	// 몹을 클릭하면 그 둘레의 가장 가까운 지점으로, 보스는 무시
 	ACUnit* Target = Cast<ACUnit>(Hit.GetActor());
 	if (IsValid(Target) && Target != Unit)
 	{
@@ -96,6 +100,9 @@ void ACPlayerController::OnMove(const FInputActionValue & Value)
 
 void ACPlayerController::OnMoveStarted(const FInputActionValue& Value)
 {
+	// 새로 누르면 바로 이동
+	NextMoveTime = 0.0;
+
 	UAbilitySystemComponent* ASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetPawn());
 	if (ASC && ASC->HasMatchingGameplayTag(CTags::Lock_Move))
 		TryCancelCurAction(ASC);
@@ -147,11 +154,8 @@ void ACPlayerController::OnAbilityInput(FGameplayTag InputTag)
 	}
 }
 
-bool ACPlayerController::TryCancelCurAction(UAbilitySystemComponent* ASC)
+void ACPlayerController::TryCancelCurAction(UAbilitySystemComponent* ASC)
 {
-	if (!ASC || !ASC->HasMatchingGameplayTag(CTags::State_CanCancel))
-		return false;
-
-	ASC->CancelAbilities(&CancelTags);
-	return true;
+	if (ASC && ASC->HasMatchingGameplayTag(CTags::State_CanCancel))
+		ASC->CancelAbilities(&CancelTags);
 }

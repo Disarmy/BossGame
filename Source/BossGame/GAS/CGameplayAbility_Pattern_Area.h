@@ -14,7 +14,7 @@ enum class ECPatternHitCenter : uint8
 	Boss,
 	Player,			// HitBegin 순간의 플레이어 위치에 고정
 	FollowPlayer,	// 차오르는 동안 따라가다 멈춘 자리
-	AimPlayer		// 중심은 보스, 차오르는동안 플레이어 쪽으로
+	AimPlayer		// 중심은 보스, 차오르는 동안 플레이어 쪽으로
 };
 
 USTRUCT(BlueprintType)
@@ -33,14 +33,14 @@ struct FCPatternHit
 		EditCondition = "Center == ECPatternHitCenter::FollowPlayer || Center == ECPatternHitCenter::AimPlayer", EditConditionHides))
 	float FollowRatio = 0.7f;
 
-	// Offset에서 보스 방향 기준 X 앞쪽, Y 오른쪽
+	// 중심에서 보스 방향 기준으로 옮김, X 앞쪽, Y 오른쪽
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	FVector2D Offset = FVector2D::ZeroVector;
 
 	// 범위 방향만 돌림 (보스 정면 기준, AimPlayer는 플레이어 기준, 오른쪽이 +)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	float Yaw = 0.0f;	
-	
+	float Yaw = 0.0f;
+
 	// 예고가 끝난 뒤 남아서 주기적으로 치는 시간, 0이면 한 번 치고 사라짐 (AoE Class가 있어야 남음)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (ClampMin = "0"))
 	float PersistDuration = 0.0f;

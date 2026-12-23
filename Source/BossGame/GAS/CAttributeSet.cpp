@@ -37,7 +37,7 @@ void UCAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackD
 
 			AActor* Instigator = Data.EffectSpec.GetContext().GetInstigator();
 
-			// 밀어내기: 공격자 중심에서 바깥으로
+			// 넉백: 양수면 공격자 중심에서 바깥으로, 음수면 공격자 쪽
 			const float Knockback = Data.EffectSpec.GetSetByCallerMagnitude(CTags::Data_Knockback, false, 0.0f);
 			if (!FMath::IsNearlyZero(Knockback) && Instigator && Unit) {
 				const float KnockbackDuration = Data.EffectSpec.GetSetByCallerMagnitude(CTags::Data_KnockbackDuration, false, 0.3f);

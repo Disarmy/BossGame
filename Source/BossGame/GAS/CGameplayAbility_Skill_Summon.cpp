@@ -67,10 +67,6 @@ void UCGameplayAbility_Skill_Summon::HitArea(const FCHitArea& Area, const FDataT
 	for (AActor* Target : Targets)
 		ApplyDamageEffect(Target, DamageEffect, AttackRow);
 
-#if ENABLE_DRAW_DEBUG
-	if (CDebug::bDrawHit) {
-		const FColor Color = Targets.IsEmpty() ? FColor::Green : FColor::Red;
-		DrawDebugCircle(Unit->GetWorld(), SummonLocation, Area.Radius, 32, Color, false, 1.0f, 0, 2.0f, FVector::ForwardVector, FVector::RightVector, false);
-	}
-#endif
+	// 디버그
+	Area.DrawDebug(Unit->GetWorld(), SummonLocation, SummonForward, !Targets.IsEmpty(), 1.0f);
 }
