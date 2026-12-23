@@ -21,18 +21,7 @@ const FGameplayTagContainer* UCGameplayAbility_Pattern::GetCooldownTags() const
 
 void UCGameplayAbility_Pattern::ApplyCooldown(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo) const
 {
-	UGameplayEffect* CooldownGE = GetCooldownGameplayEffect();
-	if (!CooldownGE) return;
-
-	if (CooldownTags.IsEmpty()) {
-		UE_LOG(LogTemp, Warning, TEXT("%s: CooldownTags is empty, cooldown not applied"), *GetName());
-		return;
-	}
-
-	FGameplayEffectSpecHandle Spec = MakeOutgoingGameplayEffectSpec(CooldownGE->GetClass(), GetAbilityLevel());
-	Spec.Data->DynamicGrantedTags.AppendTags(CooldownTags);
-	Spec.Data->SetSetByCallerMagnitude(CTags::Data_Cooldown, CooldownDuration);
-	ApplyGameplayEffectSpecToOwner(Handle, ActorInfo, ActivationInfo, Spec);
+	ApplyTagCooldown(Handle, ActorInfo, ActivationInfo, CooldownTags, CooldownDuration);
 }
 
 void UCGameplayAbility_Pattern::ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData)

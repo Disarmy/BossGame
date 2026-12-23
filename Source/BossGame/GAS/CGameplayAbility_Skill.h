@@ -37,6 +37,9 @@ protected:
 
 	void ApplySkillDamage(AActor* Target);
 
+	// 조준 위치를 최대 거리 안으로 제한, 높이는 캐릭터 기준
+	FVector GetClampedAimLocation(float MaxDistance) const;
+
 private:
 	UFUNCTION()
 	void OnSkillHitEvent(FGameplayEventData EventData);

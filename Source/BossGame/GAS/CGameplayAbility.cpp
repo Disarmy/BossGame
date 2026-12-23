@@ -63,6 +63,22 @@ void UCGameplayAbility::ClearActionStateTags() const
 	}
 }
 
+void UCGameplayAbility::ApplyTagCooldown(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayTagContainer& Tags, float Duration) const
+{
+	const UGameplayEffect* CooldownGE = GetCooldownGameplayEffect();
+	if (!CooldownGE) return;
+
+	if (Tags.IsEmpty()) {
+		UE_LOG(LogTemp, Warning, TEXT("%s: CooldownTags is empty, cooldown not applied"), *GetName());
+		return;
+	}
+
+	FGameplayEffectSpecHandle Spec = MakeOutgoingGameplayEffectSpec(CooldownGE->GetClass(), GetAbilityLevel());
+	Spec.Data->DynamicGrantedTags.AppendTags(Tags);
+	Spec.Data->SetSetByCallerMagnitude(CTags::Data_Cooldown, Duration);
+	ApplyGameplayEffectSpecToOwner(Handle, ActorInfo, ActivationInfo, Spec);
+}
+
 bool UCGameplayAbility::GetAimLocation(FVector& OutLocation) const
 {
 	const ACPlayerController* PC = Cast<ACPlayerController>(GetCurrentActorInfo()->PlayerController.Get());

@@ -12,20 +12,11 @@ FVector UCGameplayAbility_Skill_Target::GetAimPoint() const
 	const ACUnit* Unit = GetUnit();
 	if (!Unit) return FVector::ZeroVector;
 
-	const FVector Start = Unit->GetActorLocation();
-
-	// 조준 실패 시 정면 최대 거리
-	FVector Point = Start + Unit->GetActorForwardVector() * TargetMaxDistance;
-
-	FVector AimLocation;
-	if (GetAimLocation(AimLocation)) {
-		FVector ToAim = AimLocation - Start;
-		ToAim.Z = 0.0f;
-		Point = Start + ToAim.GetClampedToMaxSize(TargetMaxDistance);
-	}
+	FVector Point = GetClampedAimLocation(TargetMaxDistance);
 
 	// 바닥과 겹치지 않게
-	Point.Z = Start.Z - Unit->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 2.0f;
+	Point.Z = Unit->GetActorLocation().Z - Unit->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 2.0f;
+
 	return Point;
 }
 

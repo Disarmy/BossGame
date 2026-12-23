@@ -105,19 +105,7 @@ void UCGameplayAbility_Skill_Area::SetWarpTarget()
 	UMotionWarpingComponent* Warp = Unit ? Unit->FindComponentByClass<UMotionWarpingComponent>() : nullptr;
 	if (!Warp) return;
 
-	const FVector Start = Unit->GetActorLocation();
-
-	// 조준 실패 시 정면 최대 거리
-	FVector Target = Start + Unit->GetActorForwardVector() * WarpMaxDistance;
-
-	FVector AimLocation;
-	if (GetAimLocation(AimLocation)) {
-		FVector ToAim = AimLocation - Start;
-		ToAim.Z = 0.0f;
-		Target = Start + ToAim.GetClampedToMaxSize(WarpMaxDistance);
-	}
-
-	Warp->AddOrUpdateWarpTargetFromLocationAndRotation(WarpTargetName, Target, Unit->GetActorRotation());
+	Warp->AddOrUpdateWarpTargetFromLocationAndRotation(WarpTargetName, GetClampedAimLocation(WarpMaxDistance), Unit->GetActorRotation());
 }
 
 void UCGameplayAbility_Skill_Area::OnSkillHitBegin(FGameplayEventData EventData)
