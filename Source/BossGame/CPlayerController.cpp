@@ -81,7 +81,7 @@ void ACPlayerController::OnMove(const FInputActionValue & Value)
 
 	FVector Destination = Hit.Location;
 
-	// 유닛(보스, 몹)을 클릭하면 그 둘레의 가장 가까운 지점으로
+	// 몹을 클릭하면 그 둘레의 가장 가까운 지점으로, 보스는 무시
 	ACUnit* Target = Cast<ACUnit>(Hit.GetActor());
 	if (IsValid(Target) && Target != Unit)
 	{

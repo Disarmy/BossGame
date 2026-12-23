@@ -15,6 +15,9 @@ struct FCHitArea
 	// 범위 안의 Pawn을 모음 (Ignore 제외, 대상당 한 번)
 	void GetTargets(const UWorld* World, const FVector& Center, const FVector& Forward, const AActor* Ignore, TArray<AActor*>& OutTargets) const;
 
+	// BossGame.DrawHit 1 이면 범위를 그림, 맞으면 빨강
+	void DrawDebug(const UWorld* World, const FVector& Center, const FVector& Forward, bool bHit, float LifeTime) const;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float Radius = 200.0f;
 

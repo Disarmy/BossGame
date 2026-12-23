@@ -70,21 +70,8 @@ void UCGameplayAbility_Skill_Area::OnSkillHit()
 		ApplySkillDamage(Target);
 	}
 
-#if ENABLE_DRAW_DEBUG
-	if (CDebug::bDrawHit) {
-		const float LifeTime = bInSkillHit ? -1.0f : 1.0f;
-		const FColor Color = bAnyHit ? FColor::Red : FColor::Green;
-		DrawDebugCircle(World, Center, HitRadius, 32, Color, false, LifeTime, 0, 2.0f, FVector::ForwardVector, FVector::RightVector, false);
-		if (HitInnerRadius > 0.0f)
-			DrawDebugCircle(World, Center, HitInnerRadius, 32, Color, false, LifeTime, 0, 2.0f, FVector::ForwardVector, FVector::RightVector, false);
-		if (HitAngle < 360.0f) {
-			for (const float Sign : { -1.0f, 1.0f }) {
-				const FVector Edge = Forward.RotateAngleAxis(Sign * HitAngle * 0.5f, FVector::UpVector);
-				DrawDebugLine(World, Center, Center + Edge * HitRadius, Color, false, LifeTime, 0, 2.0f);
-			}
-		}
-	}
-#endif
+	// 디버그
+	Area.DrawDebug(World, Center, Forward, bAnyHit, bInSkillHit ? -1.0f : 1.0f);
 }
 
 FCHitArea UCGameplayAbility_Skill_Area::MakeHitArea() const

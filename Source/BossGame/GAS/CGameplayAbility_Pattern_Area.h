@@ -14,7 +14,7 @@ enum class ECPatternHitCenter : uint8
 	Boss,
 	Player,			// HitBegin 순간의 플레이어 위치에 고정
 	FollowPlayer,	// 차오르는 동안 따라가다 멈춘 자리
-	AimPlayer		// 중심은 보스, 차오르는동안 플레이어 쪽으로
+	AimPlayer		// 중심은 보스, 차오르는 동안 플레이어 쪽으로
 };
 
 USTRUCT(BlueprintType)

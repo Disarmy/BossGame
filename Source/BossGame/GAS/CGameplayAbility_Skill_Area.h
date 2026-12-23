@@ -6,7 +6,7 @@
 #include "CGameplayAbility_Skill_Area.generated.h"
 
 // 캐릭터 기준 범위 스킬
-// 단발  판정, 구간 판정, 조준 위치로 캐릭터 이동 포함
+// 단발 판정, 구간 판정, 조준 위치로 캐릭터 이동 포함
 UCLASS()
 class BOSSGAME_API UCGameplayAbility_Skill_Area : public UCGameplayAbility_Skill
 {
@@ -49,7 +49,7 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Hit")
 	float HitForwardOffset = 0.0f;
 
-	// 몽타주의 Motion Warping 노티파이와 같은 이름 비우면 워프X
+	// 몽타주의 Motion Warping 노티파이와 같은 이름, 비우면 워프X
 	UPROPERTY(EditDefaultsOnly, Category = "Warp")
 	FName WarpTargetName;
 

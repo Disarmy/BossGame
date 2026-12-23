@@ -17,7 +17,7 @@ class BOSSGAME_API ACAoE : public AActor
 public:	
 	ACAoE();
 
-	// 주기적 타격 장판, 플레이어 용
+	// 주기적 타격 장판, 플레이어용
 	void Activate(const FCHitArea& InArea, float Duration, float Interval, const FGameplayEffectSpecHandle& InDamageSpec);
 
 	// 예고가 끝난 자리에 남아 주기적으로 타격
