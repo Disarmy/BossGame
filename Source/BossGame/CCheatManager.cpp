@@ -16,6 +16,16 @@ void UCCheatManager::BossHP(float Ratio)
 	ASC->SetNumericAttributeBase(UCAttributeSet::GetHPAttribute(), MaxHP * FMath::Clamp(Ratio, 0.0f, 1.0f));
 }
 
+void UCCheatManager::BossGroggyGauge(float Ratio)
+{
+	ACBoss* Boss = FindBoss();
+	if (!Boss) return;
+
+	UAbilitySystemComponent* ASC = Boss->GetAbilitySystemComponent();
+	const float MaxGauge = ASC->GetNumericAttribute(UCAttributeSet::GetMaxGroggyGaugeAttribute());
+	ASC->SetNumericAttributeBase(UCAttributeSet::GetGroggyGaugeAttribute(), MaxGauge * FMath::Clamp(Ratio, 0.0f, 1.0f));
+}
+
 void UCCheatManager::BossPattern(const FString& Name)
 {
 	ACBoss* Boss = FindBoss();

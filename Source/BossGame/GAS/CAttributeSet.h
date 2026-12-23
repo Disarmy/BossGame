@@ -30,6 +30,15 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "Attribute")
 	FGameplayAttributeData MaxHP;
 	ATTRIBUTE_ACCESSORS(UCAttributeSet, MaxHP)
+	
+	// 보스 무력화 게이지, 0이 되면 긴 그로기
+	UPROPERTY(BlueprintReadOnly, Category = "Attribute")
+	FGameplayAttributeData GroggyGauge;
+	ATTRIBUTE_ACCESSORS(UCAttributeSet, GroggyGauge)
+
+	UPROPERTY(BlueprintReadOnly, Category = "Attribute")
+	FGameplayAttributeData MaxGroggyGauge;
+	ATTRIBUTE_ACCESSORS(UCAttributeSet, MaxGroggyGauge)
 
 	UPROPERTY(BlueprintReadOnly, Category = "Attribute")
 	FGameplayAttributeData Damage;

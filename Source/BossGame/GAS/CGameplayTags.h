@@ -50,4 +50,5 @@ namespace CTags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_Cooldown);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_Knockback);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_KnockbackDuration);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_GroggyDamage);
 }

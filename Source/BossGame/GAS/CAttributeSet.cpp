@@ -11,6 +11,9 @@ void UCAttributeSet::PreAttributeChange(const FGameplayAttribute& Attribute, flo
 	if (Attribute == GetHPAttribute()) {
 		NewValue = FMath::Clamp(NewValue, 0.0f, GetMaxHP());
 	}
+	else if (Attribute == GetGroggyGaugeAttribute()) {
+		NewValue = FMath::Clamp(NewValue, 0.0f, GetMaxGroggyGauge());
+	}
 }
 
 void UCAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackData & Data)
@@ -34,6 +37,11 @@ void UCAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackD
 					Unit->Die(Data.EffectSpec.GetContext().GetInstigator());
 				return;
 			}
+
+			// 게이지가 없는 유닛은 MaxGroggyGauge가 0
+			const float GroggyDamage = Data.EffectSpec.GetSetByCallerMagnitude(CTags::Data_GroggyDamage, false, 0.0f);
+			if (GroggyDamage > 0.0f && GetMaxGroggyGauge() > 0.0f)
+				SetGroggyGauge(FMath::Clamp(GetGroggyGauge() - GroggyDamage, 0.0f, GetMaxGroggyGauge()));
 
 			AActor* Instigator = Data.EffectSpec.GetContext().GetInstigator();
 

@@ -43,6 +43,9 @@ FGameplayEffectSpecHandle UCGameplayAbility::MakeDamageSpec(TSubclassOf<UGamepla
 		Spec.Data->SetSetByCallerMagnitude(CTags::Data_KnockbackDuration, Attack->KnockbackDuration);
 	}
 
+	if (Attack->GroggyDamage > 0.0f)
+		Spec.Data->SetSetByCallerMagnitude(CTags::Data_GroggyDamage, Attack->GroggyDamage);
+
 	return Spec;
 }
 

@@ -42,4 +42,5 @@ namespace CTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Data_Cooldown, "Data.Cooldown", "쿨타임 시간");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Data_Knockback, "Data.Knockback", "밀어내기 거리");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Data_KnockbackDuration, "Data.KnockbackDuration", "밀어내기 시간");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Data_GroggyDamage, "Data.StaggerDamage", "무력화 수치");
 }

@@ -25,6 +25,10 @@ struct FCAttackData : public FTableRowBase
 	// 밀려나는 데 걸리는 시간 (초)
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (ClampMin = "0.05"))
 	float KnockbackDuration = 0.3f;
+
+	// 보스 무력화 게이지를 깎는 양
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (ClampMin = "0"))
+	float GroggyDamage = 0.0f;
 };
 
 // DT_Attack_Boss의 행
