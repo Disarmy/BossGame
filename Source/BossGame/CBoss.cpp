@@ -57,9 +57,19 @@ void ACBoss::FinishPhaseChange()
 	bPhaseChanging = false;
 	Phase = 2;
 
+	// 전환 중에 다 깎였으면 그로기 대신 다시 채움
+	if (AbilitySystemComponent->GetNumericAttribute(UCAttributeSet::GetGroggyGaugeAttribute()) <= 0.0f)
+		ResetGroggyGauge();
+
 	if (AAIController* AIController = Cast<AAIController>(GetController()))
 		if (UStateTreeAIComponent* StateTree = AIController->FindComponentByClass<UStateTreeAIComponent>())
 			StateTree->SendStateTreeEvent(CTags::Event_Boss_NextPhase);
+}
+
+void ACBoss::ResetGroggyGauge()
+{
+	AbilitySystemComponent->SetNumericAttributeBase(UCAttributeSet::GetGroggyGaugeAttribute(),
+		AbilitySystemComponent->GetNumericAttribute(UCAttributeSet::GetMaxGroggyGaugeAttribute()));
 }
 
 void ACBoss::SetWeaponState(const FGameplayTag& NewState)
@@ -96,6 +106,9 @@ void ACBoss::BeginPlay()
 	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(UCAttributeSet::GetHPAttribute())
 		.AddUObject(this, &ACBoss::OnHPChanged);
 
+	AbilitySystemComponent->GetGameplayAttributeValueChangeDelegate(UCAttributeSet::GetGroggyGaugeAttribute())
+		.AddUObject(this, &ACBoss::OnGroggyGaugeChanged);
+
 	SetWeaponState(CTags::State_Weapon_Bare);
 }
 
@@ -109,6 +122,18 @@ void ACBoss::OnHPChanged(const FOnAttributeChangeData& Data)
 	if (!PhaseChangeAbility || !AbilitySystemComponent->TryActivateAbilityByClass(PhaseChangeAbility)) {
 		UE_LOG(LogTemp, Warning, TEXT("%s: phase change ability failed, skipping to next phase"), *GetName());
 		FinishPhaseChange();
+	}
+}
+
+void ACBoss::OnGroggyGaugeChanged(const FOnAttributeChangeData& Data)
+{
+	// 0이 되는 순간에만
+	if (Data.NewValue > 0.0f || Data.OldValue <= 0.0f) return;
+	if (bPhaseChanging || IsDead()) return;
+
+	if (!LongGroggyAbility || !AbilitySystemComponent->TryActivateAbilityByClass(LongGroggyAbility)) {
+		UE_LOG(LogTemp, Warning, TEXT("%s: long groggy ability failed, resetting gauge"), *GetName());
+		ResetGroggyGauge();
 	}
 }
 

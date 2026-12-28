@@ -38,9 +38,10 @@ void UCAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackD
 				return;
 			}
 
-			// 게이지가 없는 유닛은 MaxGroggyGauge가 0
+			// 게이지가 없는 유닛은 MaxGroggyGauge가 0, 그로기 중에는 안 깎임
 			const float GroggyDamage = Data.EffectSpec.GetSetByCallerMagnitude(CTags::Data_GroggyDamage, false, 0.0f);
-			if (GroggyDamage > 0.0f && GetMaxGroggyGauge() > 0.0f)
+			const bool bGroggy = GetOwningAbilitySystemComponent()->HasMatchingGameplayTag(CTags::State_Groggy);
+			if (GroggyDamage > 0.0f && GetMaxGroggyGauge() > 0.0f && !bGroggy)
 				SetGroggyGauge(FMath::Clamp(GetGroggyGauge() - GroggyDamage, 0.0f, GetMaxGroggyGauge()));
 
 			AActor* Instigator = Data.EffectSpec.GetContext().GetInstigator();

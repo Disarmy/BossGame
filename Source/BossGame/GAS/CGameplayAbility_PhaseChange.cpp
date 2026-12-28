@@ -7,6 +7,11 @@ UCGameplayAbility_PhaseChange::UCGameplayAbility_PhaseChange()
 	// 진행 중인 패턴을 끊고 전환 동안 새 패턴을 막음
 	CancelAbilitiesWithTag.AddTag(CTags::Ability_Boss_Pattern);
 	BlockAbilitiesWithTag.AddTag(CTags::Ability_Boss_Pattern);
+
+	// 그로기 중에 2페이즈 체력에 닿으면 전환이 먼저
+	CancelAbilitiesWithTag.AddTag(CTags::Ability_Boss_Groggy);
+	BlockAbilitiesWithTag.AddTag(CTags::Ability_Boss_Groggy);
+
 	ActivationOwnedTags.AddTag(CTags::Lock_Rotate);
 }
 

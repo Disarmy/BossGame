@@ -35,6 +35,8 @@ public:
 	virtual float GetMinHP() const override;
 
 	void FinishPhaseChange();
+	void ResetGroggyGauge();
+
 	void SetWeaponState(const FGameplayTag& NewState);
 
 	// 패턴이 끝나도 남는 장판, 긴 그로기 때 한 번에 지움
@@ -49,6 +51,8 @@ protected:
 
 private:
 	void OnHPChanged(const FOnAttributeChangeData& Data);
+	void OnGroggyGaugeChanged(const FOnAttributeChangeData& Data);
+
 	void ApplyWeaponMeshes();
 	UStaticMeshComponent* CreateWeaponComponent(FName Name, FName Socket);
 
@@ -65,6 +69,10 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Phase")
 	TSubclassOf<UGameplayAbility> PhaseChangeAbility;
+
+	// 무력화 게이지가 0이 되면 실행
+	UPROPERTY(EditDefaultsOnly, Category = "Groggy")
+	TSubclassOf<UGameplayAbility> LongGroggyAbility;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Weapon", meta = (Categories = "State.Weapon"))
 	TMap<FGameplayTag, FCBossWeaponMeshes> WeaponMeshes;
