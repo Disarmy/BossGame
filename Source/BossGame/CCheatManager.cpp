@@ -26,6 +26,12 @@ void UCCheatManager::BossGroggyGauge(float Ratio)
 	ASC->SetNumericAttributeBase(UCAttributeSet::GetGroggyGaugeAttribute(), MaxGauge * FMath::Clamp(Ratio, 0.0f, 1.0f));
 }
 
+void UCCheatManager::BossResponse()
+{
+	if (ACBoss* Boss = FindBoss())
+		Boss->OnResponseSuccess();
+}
+
 void UCCheatManager::BossPattern(const FString& Name)
 {
 	ACBoss* Boss = FindBoss();

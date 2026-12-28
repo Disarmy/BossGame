@@ -34,3 +34,17 @@ void UCGameplayAbility_Groggy::EndAbility(const FGameplayAbilitySpecHandle Handl
 	if (bLongGroggy && Boss)
 		Boss->ResetGroggyGauge();
 }
+
+UAnimMontage* UCGameplayAbility_Groggy::GetWeaponMontage() const
+{
+	const ACBoss* Boss = Cast<ACBoss>(GetAvatarActorFromActorInfo());
+	if (!Boss) return nullptr;
+
+	const TObjectPtr<UAnimMontage>* Montage = WeaponMontages.Find(Boss->GetWeaponState());
+	if (!Montage) {
+		UE_LOG(LogTemp, Warning, TEXT("%s: no groggy montage for %s"), *GetName(), *Boss->GetWeaponState().ToString());
+		return nullptr;
+	}
+
+	return *Montage;
+}

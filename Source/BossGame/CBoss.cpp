@@ -72,6 +72,23 @@ void ACBoss::ResetGroggyGauge()
 		AbilitySystemComponent->GetNumericAttribute(UCAttributeSet::GetMaxGroggyGaugeAttribute()));
 }
 
+void ACBoss::OnResponseSuccess()
+{
+	if (bPhaseChanging || IsDead()) return;
+	if (AbilitySystemComponent->HasMatchingGameplayTag(CTags::State_Groggy)) return;
+
+	const float MaxGauge = AbilitySystemComponent->GetNumericAttribute(UCAttributeSet::GetMaxGroggyGaugeAttribute());
+	const float Gauge = AbilitySystemComponent->GetNumericAttribute(UCAttributeSet::GetGroggyGaugeAttribute());
+	const float NewGauge = FMath::Max(Gauge - MaxGauge * ResponseGroggyRatio, 0.0f);
+
+	// 0이 되면 OnGroggyGaugeChanged가 긴 그로기를 실행
+	AbilitySystemComponent->SetNumericAttributeBase(UCAttributeSet::GetGroggyGaugeAttribute(), NewGauge);
+	if (NewGauge <= 0.0f) return;
+
+	if (!ShortGroggyAbility || !AbilitySystemComponent->TryActivateAbilityByClass(ShortGroggyAbility))
+		UE_LOG(LogTemp, Warning, TEXT("%s: short groggy ability failed"), *GetName());
+}
+
 void ACBoss::SetWeaponState(const FGameplayTag& NewState)
 {
 	if (WeaponState.IsValid())

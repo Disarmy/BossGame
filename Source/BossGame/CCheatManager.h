@@ -20,6 +20,10 @@ public:
 	UFUNCTION(Exec)
 	void BossGroggyGauge(float Ratio);
 
+	// 대응 성공 처리
+	UFUNCTION(Exec)
+	void BossResponse();
+
 	// 클래스 이름에 Name이 들어간 패턴을 쿨타임 무시하고 실행
 	UFUNCTION(Exec)
 	void BossPattern(const FString& Name);

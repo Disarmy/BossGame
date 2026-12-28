@@ -36,6 +36,7 @@ public:
 
 	void FinishPhaseChange();
 	void ResetGroggyGauge();
+	void OnResponseSuccess();
 
 	void SetWeaponState(const FGameplayTag& NewState);
 
@@ -73,6 +74,14 @@ protected:
 	// 무력화 게이지가 0이 되면 실행
 	UPROPERTY(EditDefaultsOnly, Category = "Groggy")
 	TSubclassOf<UGameplayAbility> LongGroggyAbility;
+
+	// 대응에 성공하면 실행
+	UPROPERTY(EditDefaultsOnly, Category = "Groggy")
+	TSubclassOf<UGameplayAbility> ShortGroggyAbility;
+
+	// 대응 성공 때 깎는 양, 최대 게이지 비율
+	UPROPERTY(EditDefaultsOnly, Category = "Groggy")
+	float ResponseGroggyRatio = 0.25f;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Weapon", meta = (Categories = "State.Weapon"))
 	TMap<FGameplayTag, FCBossWeaponMeshes> WeaponMeshes;
