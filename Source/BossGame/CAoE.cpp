@@ -1,6 +1,7 @@
 #include "CAoE.h"
 #include "BossGame.h"
 #include "CStencilComponent.h"
+#include "GAS/CGameplayTags.h"
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemGlobals.h"
 #include "Components/StaticMeshComponent.h"
@@ -141,6 +142,7 @@ void ACAoE::Telegraph(const FCHitArea& InArea, float InFillDuration, const FGame
 		const FLinearColor* Color = ResponseColors.Find(ResponseTag);
 		MaterialInstance->SetVectorParameterValue(TEXT("Color"), Color ? *Color : DefaultColor);
 		MaterialInstance->SetScalarParameterValue(TEXT("Progress"), 0.0f);
+		MaterialInstance->SetScalarParameterValue(TEXT("Arrow"), ResponseTag == CTags::Data_Response_Guard ? 1.0f : 0.0f);
 	}
 
 	FillDuration = FMath::Max(InFillDuration, KINDA_SMALL_NUMBER);
