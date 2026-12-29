@@ -42,6 +42,12 @@ void UCGameplayAbility_Pattern::ActivateAbility(const FGameplayAbilitySpecHandle
 	WaitHit->EventReceived.AddDynamic(this, &UCGameplayAbility_Pattern::OnPatternHitEvent);
 	WaitHit->ReadyForActivation();
 
+	// 세부 태그(Event.Hit.Flinch 등)로 와도 받음
+	UAbilityTask_WaitGameplayEvent* WaitDamaged = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
+		this, CTags::Event_Hit, nullptr, false, false);
+	WaitDamaged->EventReceived.AddDynamic(this, &UCGameplayAbility_Pattern::OnDamagedEvent);
+	WaitDamaged->ReadyForActivation();
+
 	Super::ActivateAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
 }
 
@@ -53,4 +59,9 @@ void UCGameplayAbility_Pattern::OnPatternHitEvent(FGameplayEventData EventData)
 void UCGameplayAbility_Pattern::OnPatternHitBeginEvent(FGameplayEventData EventData)
 {
 	OnPatternHitBegin(EventData.EventMagnitude);
+}
+
+void UCGameplayAbility_Pattern::OnDamagedEvent(FGameplayEventData EventData)
+{
+	OnDamaged(EventData);
 }

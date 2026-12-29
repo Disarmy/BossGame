@@ -1,4 +1,5 @@
 #include "GAS/CGameplayAbility_Pattern_Area.h"
+#include "GAS/CGameplayTags.h"
 #include "BossGame.h"
 #include "CAoE.h"
 #include "CBoss.h"
@@ -103,15 +104,10 @@ void UCGameplayAbility_Pattern_Area::OnPatternHit()
 
 	UWorld* World = Avatar->GetWorld();
 
-	// 따라간 장판은 멈춘 자리와 방향으로 판정
-	FVector Center = Pending.Center;
-	FVector Forward = Pending.Forward;
-	if (IsValid(Pending.AoE)) {
-		if (Hit.Center == ECPatternHitCenter::FollowPlayer)
-			Center = Pending.AoE->GetActorLocation() - FVector(0.0f, 0.0f, 1.0f);
-		else if (Hit.Center == ECPatternHitCenter::AimPlayer)
-			Forward = Pending.AoE->GetActorForwardVector();
-	}
+	// 따라간 장판은 멈춘 자리와 방향으로 판정	
+	FVector Center;
+	FVector Forward;
+	GetPendingTransform(Pending, Center, Forward);
 
 	TArray<AActor*> Targets;
 	Hit.Area.GetTargets(World, Center, Forward, Avatar, Targets);
@@ -124,6 +120,30 @@ void UCGameplayAbility_Pattern_Area::OnPatternHit()
 
 	// 디버그
 	Hit.Area.DrawDebug(World, Center, Forward, !Targets.IsEmpty(), 1.0f);
+}
+
+void UCGameplayAbility_Pattern_Area::OnDamaged(const FGameplayEventData& EventData)
+{
+	if (!EventData.InstigatorTags.HasTag(CTags::Ability_Trait_Counter)) return;
+
+	const AActor* Attacker = EventData.Instigator;
+	ACBoss* Boss = Cast<ACBoss>(GetAvatarActorFromActorInfo());
+	if (!Attacker || !Boss) return;
+
+	for (const FCPendingPatternHit& Pending : PendingHits) {
+		const FCPatternHit& Hit = Hits[Pending.Index];
+		const FCBossAttackData* Row = GetHitAttack(Hit).GetRow<FCBossAttackData>(GetName());
+		if (!Row || Row->ResponseTag != CTags::Data_Response_Counter) continue;
+
+		FVector Center;
+		FVector Forward;
+		GetPendingTransform(Pending, Center, Forward);
+		if (!Hit.Area.Contains(Center, Forward, Attacker->GetActorLocation(), Attacker->GetSimpleCollisionRadius())) continue;
+
+		// 그로기가 이 패턴을 취소하면서 PendingHits를 비우므로 바로 나감
+		Boss->OnResponseSuccess();
+		return;
+	}
 }
 
 FVector UCGameplayAbility_Pattern_Area::GetHitCenter() const
@@ -140,6 +160,19 @@ FVector UCGameplayAbility_Pattern_Area::GetHitCenter() const
 const FDataTableRowHandle& UCGameplayAbility_Pattern_Area::GetHitAttack(const FCPatternHit& Hit) const
 {
 	return Hit.Attack.IsNull() ? Attack : Hit.Attack;
+}
+
+void UCGameplayAbility_Pattern_Area::GetPendingTransform(const FCPendingPatternHit& Pending, FVector& OutCenter, FVector& OutForward) const
+{
+	OutCenter = Pending.Center;
+	OutForward = Pending.Forward;
+	if (!IsValid(Pending.AoE)) return;
+
+	const FCPatternHit& Hit = Hits[Pending.Index];
+	if (Hit.Center == ECPatternHitCenter::FollowPlayer)
+		OutCenter = Pending.AoE->GetActorLocation() - FVector(0.0f, 0.0f, 1.0f);
+	else if (Hit.Center == ECPatternHitCenter::AimPlayer)
+		OutForward = Pending.AoE->GetActorForwardVector();
 }
 
 void UCGameplayAbility_Pattern_Area::RemoveAllAoE()

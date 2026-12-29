@@ -65,6 +65,7 @@ void UCAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackD
 			EventData.EventTag = HitTag;
 			EventData.Instigator = Instigator;
 			EventData.EventMagnitude = LocalDamage;
+			EventData.InstigatorTags = Data.EffectSpec.CapturedSourceTags.GetSpecTags();
 			UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(GetOwningActor(), HitTag, EventData);
 		}
 	}

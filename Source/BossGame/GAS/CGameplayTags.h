@@ -44,6 +44,7 @@ namespace CTags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Skill);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Boss_Pattern);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Boss_Groggy);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Trait_Counter);
 
 	// Data
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_Damage);
@@ -53,4 +54,5 @@ namespace CTags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_Knockback);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_KnockbackDuration);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_GroggyDamage);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_Response_Counter);
 }

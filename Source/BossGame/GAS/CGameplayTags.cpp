@@ -37,6 +37,7 @@ namespace CTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Skill, "Ability.Skill", "스킬 공통 부모");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Boss_Pattern, "Ability.Boss.Pattern", "보스 패턴");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Boss_Groggy, "Ability.Boss.Groggy", "보스 그로기");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Trait_Counter, "Ability.Trait.Counter", "카운터");
 
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Data_Damage, "Data.Damage", "데미지 수치");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Data_HitReact_Flinch, "Data.HitReact.Flinch", "경직 데미지");
@@ -45,4 +46,5 @@ namespace CTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Data_Knockback, "Data.Knockback", "밀어내기 거리");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Data_KnockbackDuration, "Data.KnockbackDuration", "밀어내기 시간");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Data_GroggyDamage, "Data.GroggyDamage", "무력화 수치");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Data_Response_Counter, "Data.Response.Counter", "카운터로 대응");
 }

@@ -82,10 +82,12 @@ protected:
 
 	virtual void OnPatternHitBegin(float Duration) override;
 	virtual void OnPatternHit() override;
+	virtual void OnDamaged(const FGameplayEventData& EventData) override;
 
 private:
 	FVector GetHitCenter() const;
 	const FDataTableRowHandle& GetHitAttack(const FCPatternHit& Hit) const;
+	void GetPendingTransform(const FCPendingPatternHit& Pending, FVector& OutCenter, FVector& OutForward) const;
 	void RemoveAllAoE();
 
 protected:
