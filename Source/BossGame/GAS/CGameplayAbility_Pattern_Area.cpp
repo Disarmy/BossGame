@@ -3,6 +3,7 @@
 #include "BossGame.h"
 #include "CAoE.h"
 #include "CBoss.h"
+#include "CPlayer.h"
 #include "CAttackData.h"
 #include "GameFramework/Character.h"
 #include "Components/CapsuleComponent.h"
@@ -112,14 +113,30 @@ void UCGameplayAbility_Pattern_Area::OnPatternHit()
 	TArray<AActor*> Targets;
 	Hit.Area.GetTargets(World, Center, Forward, Avatar, Targets);
 
-	for (AActor* Target : Targets)
+	const FCBossAttackData* Row = HitAttack.GetRow<FCBossAttackData>(GetName());
+	const bool bGuardable = Row && Row->ResponseTag == CTags::Data_Response_Guard;
+	bool bGuarded = false;
+
+	for (AActor* Target : Targets) {
+		const ACPlayer* Player = bGuardable ? Cast<ACPlayer>(Target) : nullptr;
+		if (Player && Player->IsGuarding(Avatar)) {
+			bGuarded = true;
+			continue;
+		}
+
 		ApplyDamageEffect(Target, DamageEffect, HitAttack);
+	}
 
 	if (IsValid(Pending.AoE))
 		Pending.AoE->FinishTelegraph();
 
 	// 디버그
 	Hit.Area.DrawDebug(World, Center, Forward, !Targets.IsEmpty(), 1.0f);
+
+	// 그로기가 이 패턴을 취소하므로 맨 마지막
+	ACBoss* Boss = bGuarded ? Cast<ACBoss>(Avatar) : nullptr;
+	if (Boss)
+		Boss->OnResponseSuccess();
 }
 
 void UCGameplayAbility_Pattern_Area::OnDamaged(const FGameplayEventData& EventData)

@@ -14,6 +14,7 @@ namespace CTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Weapon_Hammer, "State.Weapon.Hammer", "보스 망치");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Weapon_DualHammer, "State.Weapon.DualHammer", "보스 쌍망치");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Groggy, "State.Groggy", "보스 그로기 중");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Guard, "State.Guard", "가드로 막히는 구간");
 
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Hit, "Event.Hit", "피격이벤트");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Hit_Flinch, "Event.Hit.Flinch", "경직 피격");
@@ -38,6 +39,7 @@ namespace CTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Boss_Pattern, "Ability.Boss.Pattern", "보스 패턴");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Boss_Groggy, "Ability.Boss.Groggy", "보스 그로기");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Trait_Counter, "Ability.Trait.Counter", "카운터");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Ability_Guard, "Ability.Guard", "가드 Ability");
 
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Data_Damage, "Data.Damage", "데미지 수치");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Data_HitReact_Flinch, "Data.HitReact.Flinch", "경직 데미지");
@@ -47,4 +49,5 @@ namespace CTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Data_KnockbackDuration, "Data.KnockbackDuration", "밀어내기 시간");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Data_GroggyDamage, "Data.GroggyDamage", "무력화 수치");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Data_Response_Counter, "Data.Response.Counter", "카운터로 대응");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Data_Response_Guard, "Data.Response.Guard", "가드로 대응");
 }

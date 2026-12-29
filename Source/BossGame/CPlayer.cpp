@@ -3,6 +3,7 @@
 #include "CStencilComponent.h"
 #include "CSpringArmComponent.h"
 #include "GAS/CGameplayAbility.h"
+#include "GAS/CGameplayTags.h"
 #include "AbilitySystemComponent.h"
 #include "MotionWarpingComponent.h"
 #include "EngineUtils.h"
@@ -79,4 +80,16 @@ void ACPlayer::EquipSkill(FGameplayTag SlotTag, TSubclassOf<UCGameplayAbility> S
 	FGameplayAbilitySpec NewSpec(SkillClass, 1, INDEX_NONE, this);
 	NewSpec.GetDynamicSpecSourceTags().AddTag(SlotTag);
 	AbilitySystemComponent->GiveAbility(NewSpec);
+}
+
+bool ACPlayer::IsGuarding(const AActor* Attacker) const
+{
+	if (!Attacker || !AbilitySystemComponent->HasMatchingGameplayTag(CTags::State_Guard)) return false;
+
+	FVector ToAttacker = Attacker->GetActorLocation() - GetActorLocation();
+	ToAttacker.Z = 0.0f;
+	if (!ToAttacker.Normalize()) return true;
+
+	const float CosHalf = FMath::Cos(FMath::DegreesToRadians(GuardAngle * 0.5f));
+	return FVector::DotProduct(GetActorForwardVector(), ToAttacker) >= CosHalf;
 }

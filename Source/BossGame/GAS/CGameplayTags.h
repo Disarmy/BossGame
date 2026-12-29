@@ -18,6 +18,7 @@ namespace CTags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Weapon_Hammer);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Weapon_DualHammer);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Groggy);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Guard);
 
 	// Event
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Hit); 
@@ -45,6 +46,7 @@ namespace CTags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Boss_Pattern);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Boss_Groggy);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Trait_Counter);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Guard);
 
 	// Data
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_Damage);
@@ -55,4 +57,5 @@ namespace CTags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_KnockbackDuration);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_GroggyDamage);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_Response_Counter);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_Response_Guard);
 }

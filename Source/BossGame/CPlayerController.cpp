@@ -20,6 +20,7 @@ ACPlayerController::ACPlayerController()
 	CancelTags.AddTag(CTags::Ability_Dodge);
 	CancelTags.AddTag(CTags::Ability_Down);
 	CancelTags.AddTag(CTags::Ability_Skill);
+	CancelTags.AddTag(CTags::Ability_Guard);
 }
 
 bool ACPlayerController::GetAimLocation(FVector& OutLocation) const
